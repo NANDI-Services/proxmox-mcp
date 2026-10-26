@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 - 2026-10-26
+
+### Added
+
+- read-only host diagnostics and three more read endpoints
+
 ## 0.3.3 - 2026-08-13
 
 **No behaviour changes.** The server, its tools and its configuration are identical to `0.3.2`.
