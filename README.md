@@ -24,7 +24,7 @@ The server needs two trust channels and both are preserved intentionally:
   - Used for inventory, lifecycle, configuration, and management endpoints.
   - Keep ACLs minimal: only grant the roles needed for the tools you actually enable.
 - SSH batch access to the Proxmox host
-  - Required for `pct exec`, batch SSH diagnostics, and container-level Docker inspection tools.
+  - Required for `pct exec`, batch SSH diagnostics, read-only host diagnostics, and container-level Docker inspection tools.
   - This is still necessary because Proxmox API coverage does not replace host-side `pct` and SSH-based diagnostics.
 
 More detail: [docs/PERMISSIONS.md](docs/PERMISSIONS.md)

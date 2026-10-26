@@ -23,10 +23,11 @@ SSH is required because some supported capabilities are host-side by nature:
 - `pct exec`
 - SSH batch diagnostics
 - Docker inspection inside containers via `pct exec`
+- read-only host diagnostics (`pve_run_host_diagnostic`): corosync, ZFS, HA, APT and the raw files under `/etc/pve` and `/etc/network`, which the REST API does not expose verbatim
 
 Requirements:
 - non-interactive key-based auth
-- SSH user allowed to run the required `pct` or inspection commands on the target host
+- SSH user allowed to run the required `pct` or inspection commands on the target host (the host diagnostics read root-owned files and run `zpool`/`zfs`, so in practice that user is `root`)
 - a private key path available to the runtime
 
 ## Why SSH is not removed
@@ -34,6 +35,7 @@ Requirements:
 Removing SSH would reduce functionality and break existing supported tools:
 - `pve_exec_in_container`
 - `pve_run_remote_diagnostic`
+- `pve_run_host_diagnostic`
 - `pve_ssh_batch_diagnostics`
 - `pve_docker_ps_in_container`
 - `pve_docker_logs_in_container`

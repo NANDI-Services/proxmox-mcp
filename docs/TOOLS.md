@@ -1,22 +1,22 @@
 # Tool Catalog
 
-Total tools: **143**
+Total tools: **147**
 
 ## Count By Category
 
 | Category | Tools |
 |---|---:|
-| access | 12 |
+| access | 13 |
 | backup | 8 |
 | cluster | 8 |
 | firewall | 12 |
 | lxc | 18 |
-| monitoring | 25 |
+| monitoring | 27 |
 | network | 8 |
 | nodes | 2 |
 | pools | 5 |
 | qemu | 22 |
-| remote | 5 |
+| remote | 6 |
 | storage | 8 |
 | tasks | 4 |
 | templates | 6 |
@@ -48,6 +48,7 @@ Total tools: **143**
 | pve_exec_in_container | remote | full | advanced | true | true | false | false |
 | pve_docker_ps_in_container | remote | read-execute | advanced | false | false | true | false |
 | pve_docker_logs_in_container | remote | read-execute | advanced | false | false | true | false |
+| pve_run_host_diagnostic | remote | read-execute | advanced | false | false | true | false |
 | listVMs | qemu | read-only | core | false | false | true | true |
 | listContainers | lxc | read-only | core | false | false | true | true |
 | pve_start_qemu_vm | qemu | read-execute | core | true | false | false | false |
@@ -119,6 +120,9 @@ Total tools: **143**
 | pve_list_acls | access | read-only | advanced | false | false | true | false |
 | pve_list_domains | access | read-only | advanced | false | false | true | false |
 | pve_list_api_tokens | access | read-only | advanced | false | false | true | false |
+| pve_get_cluster_tfa | access | read-only | advanced | false | false | true | false |
+| pve_get_node_certificates | monitoring | read-only | core | false | false | true | false |
+| pve_get_node_subscription | monitoring | read-only | core | false | false | true | false |
 | pve_get_qemu_cloudinit_dump | templates | read-only | core | false | false | true | false |
 | pve_list_qemu_templates | templates | read-only | core | false | false | true | false |
 | pve_list_iso_images | templates | read-only | core | false | false | true | false |

@@ -6,6 +6,7 @@ import type { EndpointDescriptor } from "../proxmox/descriptor.js";
 import type { ToolDescriptor, ToolShape } from "../server/toolMetadata.js";
 import { dockerLogsInContainer, dockerPsInContainer, execInContainer, runRemoteDiagnostic } from "./operations.js";
 import { sshBatchDiagnostics } from "./diagnostics.js";
+import { hostDiagnosticIds, runHostDiagnostic } from "./hostDiagnostics.js";
 
 const noInput = {} satisfies ToolShape;
 const nodeShape = { node: z.string().min(1) } satisfies ToolShape;
@@ -127,6 +128,14 @@ coreFixed.push(
     name: "pve_docker_logs_in_container", description: "Run docker logs in container.", category: "remote", module: "advanced", accessTier: "read-execute", destructive: false,
     confirmRequired: false, idempotent: true, transport: "both", aliases: ["dockerLogsInContainer"], inputShape: { ctid: z.number().int().positive(), containerName: z.string().min(1), tail: z.number().int().min(1).max(2000).optional() },
     execute: async (args, ctx) => await dockerLogsInContainer(ctx.router, Number(args.ctid), String(args.containerName), Number(args.tail ?? 200))
+  },
+  {
+    name: "pve_run_host_diagnostic",
+    description: "Run a read-only diagnostic directly on the Proxmox host (not inside a container), from a fixed allowlist: corosync config/link status, ZFS pool health and encryption, cluster/host firewall files, network interfaces, APT repositories, HA and watchdog status.",
+    category: "remote", module: "advanced", accessTier: "read-execute", destructive: false,
+    confirmRequired: false, idempotent: true, transport: "both", aliases: ["runHostDiagnostic"],
+    inputShape: { diagnostic: z.enum(hostDiagnosticIds), node: z.string().min(1).optional() },
+    execute: async (args, ctx) => await runHostDiagnostic(ctx.ssh, String(args.diagnostic), typeof args.node === "string" ? args.node : undefined)
   }
 );
 
@@ -280,6 +289,9 @@ const categoryEndpoints = [
   ["access", "pve_list_acls", "/api2/json/access/acl"],
   ["access", "pve_list_domains", "/api2/json/access/domains"],
   ["access", "pve_list_api_tokens", "/api2/json/access/users/{userid}/token"],
+  ["access", "pve_get_cluster_tfa", "/api2/json/access/tfa"],
+  ["monitoring", "pve_get_node_certificates", "/api2/json/nodes/{node}/certificates/info"],
+  ["monitoring", "pve_get_node_subscription", "/api2/json/nodes/{node}/subscription"],
   ["templates", "pve_get_qemu_cloudinit_dump", "/api2/json/nodes/{node}/qemu/{vmid}/cloudinit/dump"],
   ["templates", "pve_list_qemu_templates", "/api2/json/nodes/{node}/qemu"],
   ["templates", "pve_list_iso_images", "/api2/json/nodes/{node}/storage/{storage}/content"],

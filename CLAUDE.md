@@ -43,7 +43,7 @@ The wizard takes an injectable `Prompt` and `probe` (`ask(options, deps)`) so it
 
 ### Tools are data, not handlers
 
-All ~143 tools are descriptors in one array, `toolCatalog` in `src/tools/catalog.ts`. Almost every one is built by the `apiTool()` helper from an `EndpointDescriptor` (method + path + params); the rest are the five SSH-backed tools. `src/server/toolRegistry.ts` walks that array and registers each with the MCP SDK.
+All ~147 tools are descriptors in one array, `toolCatalog` in `src/tools/catalog.ts`. Almost every one is built by the `apiTool()` helper from an `EndpointDescriptor` (method + path + params); the rest are the six SSH-backed tools. `src/server/toolRegistry.ts` walks that array and registers each with the MCP SDK.
 
 **Adding a Proxmox endpoint means adding a descriptor, not writing a function.** After any catalog change run `npm run docs:tools` — CI regenerates `docs/TOOLS.md` and fails on any diff.
 

@@ -10,7 +10,7 @@ Son tres pasos y unos diez minutos.
 ## Qué es esto, en tres oraciones
 
 Un **MCP** es un programa que le da herramientas a un asistente de IA. Este en
-particular le da 143 herramientas para operar Proxmox: listar nodos, prender y
+particular le da 147 herramientas para operar Proxmox: listar nodos, prender y
 apagar máquinas, revisar backups, mirar el storage.
 
 Vos seguís mandando. El asistente no puede hacer nada que vos no le hayas
