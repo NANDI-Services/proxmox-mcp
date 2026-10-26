@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { GlobalSetupContext } from "vitest/node";
+import type { TestProject } from "vitest/node";
 
 const repoRoot = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const composeFile = join(repoRoot, "emulator", "docker-compose.yml");
@@ -48,7 +48,7 @@ const requireDocker = (): void => {
   }
 };
 
-export default async ({ provide }: GlobalSetupContext): Promise<() => Promise<void>> => {
+export default async ({ provide }: TestProject): Promise<() => Promise<void>> => {
   requireDocker();
 
   const keyDir = mkdtempSync(join(tmpdir(), "nandi-emu-"));
