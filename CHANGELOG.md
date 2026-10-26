@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 - 2026-10-26
+
+### Fixed
+
+- clear the npm audit findings that blocked the 0.4.0 publish
+
 ## 0.4.0 - 2026-10-26
 
 ### Added

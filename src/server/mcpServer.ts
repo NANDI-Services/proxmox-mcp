@@ -161,7 +161,7 @@ const createServerInstance = (config: RuntimeConfig, transport: "stdio" | "http"
   const server = new McpServer(
     {
       name: "nandi-proxmox-mcp",
-      version: "0.4.0"
+      version: "0.4.1"
     },
     {
       capabilities: {
