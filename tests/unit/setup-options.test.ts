@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { resolveSetupConfig } from "../../src/cli/setup.js";
+import { resolveSetupConfig, resolveToolMode } from "../../src/cli/setup.js";
 
 describe("setup options", () => {
+  it("resolves the tool mode to code by default and rejects unknown values", () => {
+    expect(resolveToolMode(undefined)).toBe("code");
+    expect(resolveToolMode("Classic")).toBe("classic");
+    expect(resolveToolMode("both")).toBe("both");
+    expect(() => resolveToolMode("turbo")).toThrowError(/Unknown tool mode "turbo"/);
+  });
+
   it("builds runtime config from non-interactive flags", () => {
     const config = resolveSetupConfig({
       proxmoxHost: "pve.local",

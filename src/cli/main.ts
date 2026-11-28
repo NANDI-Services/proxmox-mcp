@@ -47,6 +47,7 @@ program
   .option("--clients <ids>", "Comma-separated client configs to write: claude-code,vscode")
   .option("--access-tier <tier>", "Tool surface to expose: read-only, read-execute, full")
   .option("--module-mode <mode>", "Module scope to expose: core, advanced")
+  .option("--tool-mode <mode>", "Tool surface style: classic, code, both", "code")
   .option("--print-config", "Print a paste-ready MCP config to stdout and write nothing")
   .option("--name <name>", "Instance name for this Proxmox (default: discovered cluster or node name)")
   .option("--scope <scope>", "Where to store credentials: project (default) or user", "project")

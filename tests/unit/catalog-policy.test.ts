@@ -61,7 +61,8 @@ describe("catalog and policy", () => {
       categoryAllowlist: [],
       toolBlacklist: [],
       toolWhitelist: [],
-      moduleMode: "core"
+      moduleMode: "core",
+      toolMode: "classic"
     });
 
     expect(engine.shouldRegister(sampleTool, "stdio")).toBe(false);
@@ -76,7 +77,8 @@ describe("catalog and policy", () => {
       categoryAllowlist: [],
       toolBlacklist: [],
       toolWhitelist: ["pve_delete_qemu_vm"],
-      moduleMode: "advanced"
+      moduleMode: "advanced",
+      toolMode: "classic"
     });
 
     expect(engine.shouldRegister(sampleTool, "http")).toBe(true);

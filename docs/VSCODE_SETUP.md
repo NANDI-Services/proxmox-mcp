@@ -16,7 +16,11 @@ This generates `.vscode/mcp.json` from template.
 Use repository `mcp-manifest.json` as installation source (local file or hosted URL).
 
 ## 4. Validate response
-Invoke `listNodes` from MCP client UI in VS Code and confirm a successful tool result.
+In Code Mode (the default since 1.0.0) the client lists three tools. Ask the assistant to list your nodes, or run this through `pve_execute`:
+```js
+return await pve.call("pve_list_nodes", {});
+```
+In `PVE_TOOL_MODE=classic` you can instead invoke `listNodes` (alias of `pve_list_nodes`) from the MCP client UI and confirm a successful tool result.
 
 ## 5. Validate local compatibility
 ```powershell

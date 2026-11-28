@@ -1,19 +1,27 @@
 # NANDI Proxmox MCP
 
-> Turn your Proxmox cluster into an AI-driven platform with 140+ tools for automation, monitoring, and controlled execution.
+> Operate your whole Proxmox cluster from an AI agent through three tools: search the API, write a short script, run it in a sandbox.
 
 Open source MCP server for Proxmox VE, powered by NANDI Services.
 
-`nandi-proxmox-mcp` exposes Proxmox inventory, lifecycle, storage, backup, networking, firewall, access, monitoring, SSH diagnostics, and guarded remote/container operations without removing the safety rails needed for production clusters.
+`nandi-proxmox-mcp` covers Proxmox inventory, lifecycle, storage, backup, networking, firewall, access, monitoring, SSH diagnostics, and guarded remote/container operations without removing the safety rails needed for production clusters.
+
+**Since 1.0 the server speaks [Code Mode](#code-mode) by default.** Instead of registering one MCP tool per
+operation (about 160, roughly 105,000 characters of tool definitions loaded into the model's context on every
+session), it exposes `pve_search`, `pve_execute` and `pve_execute_confirmed` (about 3,800 characters, 96% less).
+The model looks up the operations it needs and composes them in one JavaScript snippet, so a question such as
+"which VMs are running on every node" is one call instead of one call per node. Upgrading from 0.x: see
+[docs/RELEASE_NOTES_1.0.0.md](docs/RELEASE_NOTES_1.0.0.md); `PVE_TOOL_MODE=classic` restores the previous surface
+exactly.
 
 ## What stays enabled
 
-- 140+ tools across nodes, cluster, QEMU, LXC, storage, backup, tasks, network, firewall, pools, access, templates, monitoring, and remote operations.
+- 140+ catalog operations across nodes, cluster, QEMU, LXC, storage, backup, tasks, network, firewall, pools, access, templates, monitoring, and remote operations, reachable from `pve_execute` (or as individual tools with `PVE_TOOL_MODE=classic`).
 - Access tiers: `read-only`, `read-execute`, `full`.
 - Module split: `PVE_MODULE_MODE=core|advanced`.
 - Tool filters: `PVE_CATEGORIES`, `PVE_TOOL_BLACKLIST`, `PVE_TOOL_WHITELIST`.
-- Destructive guardrails via `confirm=true`.
-- Backward-compatible aliases such as `listNodes`, `getVMStatus`, `startVM`, `stopContainer`.
+- Destructive guardrails via `confirm=true`, and a human approval prompt on every destructive call or script.
+- Backward-compatible aliases such as `listNodes`, `getVMStatus`, `startVM`, `stopContainer` (classic mode).
 - `stdio` transport for MCP clients and Streamable HTTP transport for controlled remote deployments.
 
 ## Required permissions
@@ -46,7 +54,9 @@ The server returns a structured `CONFIRMATION_REQUIRED` error when confirmation 
 retry with the flag set, so on its own that check guards against an accident rather than against a
 confident agent — and it never asks you anything.
 
-So the 47 tools that require confirmation are also announced to the client as needing a person:
+So the tools that can run those operations are also announced to the client as needing a person. In the
+default Code Mode that is `pve_execute_confirmed`, the only tool that can call a confirm-required operation;
+in classic mode it is each of the 47 confirm-required tools:
 
 ```json
 "_meta": { "anthropic/requiresUserInteraction": true }
@@ -111,6 +121,7 @@ Optional:
 - `PROXMOX_ALLOW_INSECURE_TLS` default `false`
 - `PVE_ACCESS_TIER=read-only|read-execute|full`
 - `PVE_MODULE_MODE=core|advanced`
+- `PVE_TOOL_MODE=code|classic|both` default `code` (see [Code Mode](#code-mode))
 - `PVE_CATEGORIES`
 - `PVE_TOOL_BLACKLIST`
 - `PVE_TOOL_WHITELIST`
@@ -145,6 +156,60 @@ The config loader now rejects:
 - empty or malformed config paths
 - oversized config files
 - control characters in config paths
+
+## Code Mode
+
+Registering one MCP tool per operation means about 160 tool definitions (~105,000 characters) loaded into the
+model's context on every session, whether it touches Proxmox or not, and one model round trip per API call.
+Code Mode, the default since 1.0, replaces that with three tools: the model finds operations with a search
+tool and runs a short JavaScript snippet that calls them, so loops, filters and fan-out across nodes happen
+in the sandbox instead of in the conversation. The pattern follows Cloudflare's
+[Code Mode](https://blog.cloudflare.com/code-mode/) for MCP, with a local sandbox: scripts run inside this
+process and reach Proxmox only through the catalog, never through the network.
+
+Set `PVE_TOOL_MODE`:
+- `code` (default): only the three Code Mode tools below. No per-catalog tools, no aliases, and no prompt
+  recipes (recipes tell the model to call tools by name, which do not exist in this mode).
+- `classic`: one MCP tool per catalog operation, exactly as in 0.x.
+- `both`: the catalog tools and the Code Mode tools.
+
+`setup` writes the chosen mode explicitly into the client config (`--tool-mode`), so it is visible there
+rather than implicit.
+
+The tools:
+- `pve_search`: read-only. `query`/`category` list matching operations with compact parameters; `name`
+  returns one operation's full JSON Schema.
+- `pve_execute`: runs `code` as the body of an async function in a QuickJS (WebAssembly) sandbox with no
+  network, filesystem, `process` or `require`. `await pve.call(name, args)` calls a catalog tool and resolves
+  with its `{ ok, data, error, meta }`; it rejects only for an unknown or disallowed tool or invalid
+  arguments. `pve.tools` lists callable names, `Promise.all` works, and a run is capped at 100 calls, a
+  64 MB heap, a wall-clock timeout (`timeoutMs`, default 30 s, max 120 s) and 100 KB of output. Operations that
+  require confirmation are not callable here.
+- `pve_execute_confirmed`: the same, but confirm-required operations are callable and receive
+  `confirm: true`. It carries `anthropic/requiresUserInteraction` (and `setup` writes a matching
+  `permissions.ask` rule), so the operator is prompted on every call and approves the whole script. It is
+  registered only when at least one confirm-required operation is callable (not on `read-only`).
+
+A Code Mode tool can be removed with `PVE_TOOL_BLACKLIST` (for example `pve_execute_confirmed`); it is then
+not registered. `PVE_TOOL_WHITELIST` applies to the callable catalog only, not to the three Code Mode tools.
+When a run times out or fails with host calls still running, the result carries `pending` (tool and elapsed
+ms) and a timeout message says to check Proxmox state before retrying.
+
+Everything the classic tools enforce still applies, because the sandbox can only reach the tools that
+survive `PVE_ACCESS_TIER`, `PVE_MODULE_MODE`, `PVE_CATEGORIES` and the allow/block lists, and each call is
+validated against the tool's schema, its argument guard and the guardian (timeout, retry) like any other.
+
+Example `pve_execute` snippet, listing the running VMs on every node:
+
+```js
+const nodes = await pve.call("pve_list_nodes", {});
+const perNode = await Promise.all(
+  nodes.data.map((n) => pve.call("pve_list_qemu_vms", { node: n.node }))
+);
+return perNode.flatMap((r, i) =>
+  (r.data ?? []).filter((vm) => vm.status === "running").map((vm) => ({ node: nodes.data[i].node, vmid: vm.vmid, name: vm.name }))
+);
+```
 
 ## Quick start
 
@@ -224,6 +289,9 @@ The following risks are inherent to the system design:
 - **Optional Insecure TLS Mode**  
   When enabled (`PROXMOX_ALLOW_INSECURE_TLS=true`), TLS certificate validation is bypassed and may expose connections to MITM attacks. Intended for lab use only.
 
+- **Model-written code (Code Mode)**  
+  `pve_execute` runs JavaScript written by the model. The QuickJS sandbox has no network, filesystem, environment or `require`, and a script can only call catalog operations that policy allows, with the same validation as a direct tool call. What a script *can* do is chain many allowed operations in one approval: on `pve_execute_confirmed`, read the whole script before approving it, because the approval covers every call in it.
+
 - **External Dependency Synchronization**  
   Package distribution and listing visibility depend on npm, MCP Registry, and marketplace propagation timing.
 
@@ -238,6 +306,7 @@ Users are responsible for:
 - Access tiers (read-only, read-execute, full)
 - Confirmation required for destructive operations
 - Human approval required for those same operations, see [Human approval](#human-approval)
+- Code Mode sandbox: isolated QuickJS runtime with memory, time, call-count and output limits
 - Input validation and command hardening
 - Rate limiting and request validation
 

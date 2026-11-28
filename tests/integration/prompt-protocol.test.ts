@@ -18,11 +18,13 @@ describe("prompts over MCP", () => {
     close = undefined;
     delete process.env.PVE_ACCESS_TIER;
     delete process.env.PVE_MODULE_MODE;
+    delete process.env.PVE_TOOL_MODE;
   });
 
   const connect = async (tier: string): Promise<Client> => {
     process.env.PVE_ACCESS_TIER = tier;
     process.env.PVE_MODULE_MODE = "advanced";
+    process.env.PVE_TOOL_MODE = "classic";
 
     const server = startMcpServerForTest();
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();

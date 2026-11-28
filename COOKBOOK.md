@@ -7,6 +7,9 @@ Example prompts you can copy and paste into your MCP client to explore what `nan
 >
 > Destructive or high-impact operations require explicit confirmation with `confirm=true`.
 
+> [!NOTE]
+> **How these recipes map to Code Mode (default since 1.0.0).** Your client sees three tools, not one per operation. Each prompt below still works unchanged: the assistant uses `pve_search` to find the operations it needs and runs them from a short script with `pve_execute` (`await pve.call("pve_list_nodes", {})`, `Promise.all` for fan-out). Read-only recipes (sections 1, 2, 5, 6, 7, 8) are plain `pve_execute` scripts. Recipes that change state with `confirm=true` (sections 3, 4 and 12) run through `pve_execute_confirmed`, which injects `confirm=true` and makes you approve every script; `pve_execute` refuses confirm-required tools. Two representative scripts are shown under recipes 1 and 3. With `PVE_TOOL_MODE=classic` the assistant calls the individual tools directly instead (`pve_list_nodes`, `pve_start_qemu_vm`, ...).
+
 ---
 
 ## 1) Cluster inventory and visibility
@@ -14,6 +17,16 @@ Example prompts you can copy and paste into your MCP client to explore what `nan
 ### Get a quick cluster overview
 ```text
 Give me a concise overview of my Proxmox cluster: nodes, online/offline status, total CPU and RAM, storage pools, and the number of QEMU VMs and LXC containers.
+Equivalent `pve_execute` script (what the assistant runs in Code Mode):
+```js
+const nodes = await pve.call("pve_list_nodes", {});
+return await Promise.all(nodes.data.map(async n => ({
+  node: n.node,
+  status: n.status,
+  qemu: (await pve.call("pve_list_qemu_vms", { node: n.node })).data.length,
+  lxc: (await pve.call("pve_list_lxc_containers", { node: n.node })).data.length
+})));
+```
 List all nodes with resource pressure
 List all Proxmox nodes with current CPU load, memory usage, disk usage, and uptime. Highlight anything that looks unhealthy or close to capacity.
 Inventory all workloads
@@ -34,6 +47,12 @@ Restart a degraded container
 Check container 105. If it is unhealthy or partially degraded, restart it and confirm whether it comes back cleanly.
 Stop multiple non-critical workloads
 Identify non-critical stopped or low-priority workloads that can be safely shut down now. Do not execute yet; show me the candidates first.
+Equivalent script for the confirmed stop below (Code Mode: send it with `pve_execute_confirmed`; in `classic` mode call `pve_stop_qemu_vm` directly with `confirm: true`):
+```js
+const node = "pve-01";
+const stop = await pve.call("pve_stop_qemu_vm", { node, vmid: 220 });
+return await pve.call("pve_get_qemu_status", { node, vmid: 220 });
+```
 Execute a confirmed shutdown
 Stop VM 220 with confirm=true and then verify that the shutdown completed successfully.
 4) Snapshots, backup, and recovery workflows

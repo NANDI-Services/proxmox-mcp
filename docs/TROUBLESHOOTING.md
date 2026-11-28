@@ -60,7 +60,19 @@ nandi-proxmox-mcp doctor --check mcp-config
 nandi-proxmox-mcp setup
 ```
 
-## 8) Manifest install fails
+## 8) Client shows only 3 tools, or a script cannot call a tool
+### Symptoms
+- `tools/list` shows `pve_search`, `pve_execute`, `pve_execute_confirmed` and nothing else.
+- A script fails with `Tool '...' requires operator confirmation`.
+- A script times out; the result lists `pending` calls.
+
+### Fix
+- Three tools is Code Mode (default since 1.0.0). Set `PVE_TOOL_MODE=classic` (or `both`) in the client config for one tool per operation.
+- Confirm-required tools are not callable from `pve_execute`: rerun the script with `pve_execute_confirmed` and approve the prompt.
+- On timeout, the `pending` calls may still be running on Proxmox: check `pve_list_tasks` before retrying.
+- A tool missing from `pve_search` is filtered by `PVE_ACCESS_TIER`, `PVE_MODULE_MODE`, `PVE_CATEGORIES` or `PVE_TOOL_WHITELIST`.
+
+## 9) Manifest install fails
 ### Symptoms
 - Manifest import rejected by client.
 

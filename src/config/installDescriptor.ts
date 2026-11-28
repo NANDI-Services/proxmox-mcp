@@ -39,16 +39,18 @@ export const buildWorkspaceMcpConfig = (configPath: string): McpConfigFile => ({
 export type PolicyEnvOptions = {
   accessTier?: string;
   moduleMode?: string;
+  toolMode?: string;
 };
 
 /**
  * Builds the server entry written into a client's MCP config.
  *
- * PVE_ACCESS_TIER and PVE_MODULE_MODE are read from the environment at
+ * PVE_ACCESS_TIER, PVE_MODULE_MODE and PVE_TOOL_MODE are read from the environment at
  * registration time and are not part of the JSON runtime config, so emitting
  * them here is the only way a generated config can pin the tool surface.
- * The access tier defaults to `full` inside the server, which is why setup
- * writes it explicitly rather than leaving it implicit.
+ * The access tier defaults to `full` and the tool mode to `code` inside the
+ * server, which is why setup writes them explicitly rather than leaving them
+ * implicit.
  */
 export const buildServerEntry = (configPath: string, policy: PolicyEnvOptions = {}): McpServerEntry => {
   const env: Record<string, string> = {
@@ -60,6 +62,9 @@ export const buildServerEntry = (configPath: string, policy: PolicyEnvOptions = 
   }
   if (policy.moduleMode) {
     env.PVE_MODULE_MODE = policy.moduleMode;
+  }
+  if (policy.toolMode) {
+    env.PVE_TOOL_MODE = policy.toolMode;
   }
 
   return {

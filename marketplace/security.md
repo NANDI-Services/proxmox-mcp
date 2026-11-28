@@ -23,7 +23,8 @@ Both have runbooks in `docs/TROUBLESHOOTING.md`.
 ## Runtime hardening
 - HTTP transport uses request-size limits, rate limiting, and sanitized errors.
 - SSH execution validates host/user arguments before invoking the local `ssh` binary.
-- Destructive operations still require explicit confirmation.
+- Destructive operations still require explicit confirmation (Code Mode: only via `pve_execute_confirmed`, approved per script).
+- Code Mode (`PVE_TOOL_MODE=code`, default) runs scripts in a local QuickJS sandbox with no network, filesystem or env access; policy filters still bound which tools a script can call.
 
 ## TLS self-signed caution
 `allowInsecureTls=true` is for controlled lab environments only.

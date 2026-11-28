@@ -31,6 +31,7 @@ beforeEach(async () => {
   // have to be set before the server is built, not after.
   process.env.PVE_ACCESS_TIER = "full";
   process.env.PVE_MODULE_MODE = "advanced";
+  process.env.PVE_TOOL_MODE = "classic";
 
   const server = startMcpServerForTest({ ...unreachableConfig(), sshStrategy: "auto" });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -46,6 +47,7 @@ afterEach(async () => {
   await client.close();
   delete process.env.PVE_ACCESS_TIER;
   delete process.env.PVE_MODULE_MODE;
+  delete process.env.PVE_TOOL_MODE;
 });
 
 const isGated = (name: string): boolean => listed.get(name)?._meta?.[GATE_KEY] === true;

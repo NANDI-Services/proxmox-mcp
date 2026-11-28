@@ -50,6 +50,12 @@ The hardened release preserves those tools and instead tightens:
 
 Destructive operations require `confirm=true`.
 
+In Code Mode (default), `pve_execute` cannot call confirm-required tools at all;
+those scripts must go through `pve_execute_confirmed`, which injects
+`confirm=true` and asks the operator to approve each script. Access tier, module
+mode, category filters and the tool whitelist/blacklist apply to the catalog
+tools a script can call exactly as they do in `classic` mode.
+
 This includes:
 - delete/migrate/rollback/restore flows
 - most state-changing stop/shutdown/reboot/suspend flows
@@ -65,6 +71,8 @@ This includes:
   - adds write/admin operations
 
 `PVE_MODULE_MODE=core` further reduces the attack surface by hiding advanced tools.
+
+`PVE_TOOL_MODE` (`code` default, `classic`, `both`) only changes how tools are presented to the client; it never widens what the tier and filters allow.
 
 ## Network exposure
 

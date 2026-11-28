@@ -76,12 +76,20 @@ Mitigations:
   - `core`
   - `advanced`
 - category and tool allow/deny filters
+- `PVE_TOOL_MODE`
+  - `code` (default): the client sees 3 tools (`pve_search`, `pve_execute`, `pve_execute_confirmed`)
+  - `classic`: one tool per operation
+  - `both`
 
-This is enforcement, not documentation only. Tools outside the policy are not registered.
+This is enforcement, not documentation only. Tools outside the policy are not registered, and in Code Mode they are not callable from a script either.
+
+### Code Mode sandbox
+
+`pve_execute` runs model-written JavaScript in a local QuickJS sandbox with no network, filesystem or environment access, at most 100 calls, a 30 s default timeout and 64 MB of memory. The only way out of the sandbox is `pve.call`, which goes through the same policy filter and the same Proxmox API token as classic tools. Confirm-required tools are refused there; they run only via `pve_execute_confirmed`, which carries `anthropic/requiresUserInteraction` so the operator approves each script.
 
 ## Destructive operations
 
-`confirm=true` remains mandatory for destructive operations.
+`confirm=true` remains mandatory for destructive operations (in Code Mode: `pve_execute_confirmed` only).
 
 If confirmation is missing, the server returns:
 - `ok: false`

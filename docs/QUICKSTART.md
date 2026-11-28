@@ -33,6 +33,15 @@ npx nandi-proxmox-mcp setup `
 
 This writes `.nandi-proxmox-mcp/config.json` and `.vscode/mcp.json` without waiting on live connectivity checks.
 
+## Tool mode (new in 1.0.0)
+
+By default the server runs in **Code Mode** (`PVE_TOOL_MODE=code`): your client
+sees three tools (`pve_search`, `pve_execute`, `pve_execute_confirmed`) instead
+of ~161, and the assistant drives the whole catalog by writing a short
+JavaScript snippet. `setup` writes `PVE_TOOL_MODE=code` into the client config
+explicitly. Set `PVE_TOOL_MODE=classic` for one MCP tool per operation, or
+`both` for the two surfaces together. See `CLAUDE_CODE_SETUP.md`.
+
 ## Doctor against your real Proxmox
 ```powershell
 npx nandi-proxmox-mcp doctor `

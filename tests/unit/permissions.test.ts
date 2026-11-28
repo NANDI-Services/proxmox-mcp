@@ -28,7 +28,14 @@ describe("humanGateToolNames", () => {
       .filter((tool) => tool.confirmRequired)
       .flatMap((tool) => [tool.name, ...(tool.aliases ?? [])]);
 
-    expect(humanGateToolNames().sort()).toEqual(expected.sort());
+    expect(humanGateToolNames().sort()).toEqual([...expected, "pve_execute_confirmed"].sort());
+  });
+
+  // Code Mode runs confirm-required tools from a script; without this rule the
+  // script tool would be the ungated way around every other rule here.
+  it("includes the Code Mode confirmed-execute tool", () => {
+    expect(humanGateToolNames()).toContain("pve_execute_confirmed");
+    expect(humanGateRules("lab-cluster")).toContain("mcp__lab-cluster__pve_execute_confirmed");
   });
 
   it("covers the aliases, which are separate tool names on the wire", () => {

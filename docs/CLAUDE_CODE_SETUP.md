@@ -28,6 +28,44 @@ This writes:
 
 Restart Claude Code, then confirm the server is connected with `/mcp`.
 
+### Tool mode: Code Mode by default (1.0.0)
+
+`PVE_TOOL_MODE` selects what the client sees:
+
+| Value | `tools/list` exposes |
+|---|---|
+| `code` (default) | 3 tools: `pve_search`, `pve_execute`, `pve_execute_confirmed` |
+| `classic` | one tool per catalog operation (~161 with aliases), exactly as before 1.0.0 |
+| `both` | the two surfaces together |
+
+In Code Mode `pve_search` finds operations and their parameters (by `query`,
+`category` or `name`). `pve_execute` runs a short JavaScript body in a local
+QuickJS sandbox with no network, filesystem or env access; inside it,
+`await pve.call(toolName, args)` calls any catalog tool the policy allows
+(`Promise.all` works; at most 100 calls, 30 s default timeout, 64 MB memory).
+On timeout the result lists the `pending` calls still running on Proxmox.
+Tools that require confirmation are **not** callable from `pve_execute`;
+`pve_execute_confirmed` runs the same sandbox with `confirm=true` injected for
+those, and carries `anthropic/requiresUserInteraction`, so the operator approves
+every script (`setup` also writes a `permissions.ask` rule for it). The
+`tools/list` payload drops from ~105,700 characters (classic) to ~3,800 (code).
+
+```js
+const nodes = await pve.call("pve_list_nodes", {});
+const out = await Promise.all(nodes.data.map(async n => ({
+  node: n.node,
+  vms: (await pve.call("pve_list_qemu_vms", { node: n.node })).data
+})));
+return out;
+```
+
+`PVE_ACCESS_TIER`, `PVE_MODULE_MODE`, `PVE_CATEGORIES` and `PVE_TOOL_WHITELIST`
+still decide which catalog tools a script can call, and `PVE_TOOL_BLACKLIST` can
+also remove any of the three Code Mode tools. Prompt recipes are not registered
+in Code Mode. The rest of this guide that names individual tools describes
+catalog operations: call them via `pve.call` in Code Mode, or directly in
+`classic` mode.
+
 ### Start read-only
 
 `--access-tier read-only` is deliberate. The server's built-in default is
@@ -43,7 +81,8 @@ tier in `.mcp.json` so the decision is visible instead of implicit:
       "args": ["nandi-proxmox-mcp", "run"],
       "env": {
         "NANDI_PROXMOX_CONFIG": "C:\\path\\to\\.nandi-proxmox-mcp\\config.json",
-        "PVE_ACCESS_TIER": "read-only"
+        "PVE_ACCESS_TIER": "read-only",
+        "PVE_TOOL_MODE": "code"
       }
     }
   }
@@ -77,7 +116,8 @@ npx nandi-proxmox-mcp doctor --name lab
 ```
 
 The instance name becomes the tool prefix, so in Claude Code you will see
-`production-cluster` tools and `lab` tools as two clearly separate groups.
+`production-cluster` tools and `lab` tools as two clearly separate groups (in
+Code Mode, each instance exposes its own three tools).
 
 **Why separate processes rather than one server with a "target" argument:** each
 instance runs on its own, holding only its own token. The lab instance has no
@@ -153,7 +193,7 @@ The server distinguishes connection failures, so read the error `code` first:
 | `PROXMOX_AUTH_FAILED` | 401 | Check token name, secret, user, and realm |
 | `PROXMOX_ACL_FORBIDDEN` | 403 | The token's role lacks a privilege on that path |
 | `PROXMOX_INVALID_RESPONSE` | Reply was not JSON | A proxy or login page is answering instead of the API |
-| `CONFIRMATION_REQUIRED` | Guard, not a failure | Re-run the tool with `confirm: true` |
+| `CONFIRMATION_REQUIRED` | Guard, not a failure | Re-run the tool with `confirm: true` (Code Mode: re-run the script with `pve_execute_confirmed`) |
 
 Over a VPN, `DNS_RESOLUTION_FAILED` and `HOST_UNREACHABLE` almost always mean
 the tunnel, not the server.
@@ -161,7 +201,8 @@ the tunnel, not the server.
 ## A note on trust
 
 These tools operate real infrastructure. `pve_exec_in_container` runs arbitrary
-commands as root inside a container, and its only gate is a `confirm: true` flag
-that the model itself can set. Start at `read-only`, scope the Proxmox token's
+commands as root inside a container, and its only software gate is a
+`confirm: true` flag that the model itself can set (in Code Mode it is reachable
+only through `pve_execute_confirmed`, which the client asks you to approve). Start at `read-only`, scope the Proxmox token's
 ACL to the minimum, and treat the token as a credential with real blast radius.
 `docs/THREAT_MODEL.md` has the full picture.

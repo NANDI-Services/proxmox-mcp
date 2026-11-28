@@ -16,6 +16,7 @@
 - Keep secrets out of git.
 - Preserve user-safe and actionable error messages.
 - Maintain MCP tool contracts in `src/server/schemas.ts`.
+- Tools are catalog data. Code Mode (`PVE_TOOL_MODE=code`, default) exposes only `pve_search`, `pve_execute` and `pve_execute_confirmed`, so test catalog changes with `PVE_TOOL_MODE=classic` or `both` when you need them listed individually.
 
 ## Documentation sync gate (pre-commit)
 - Before commit-ready handoff, review relevance for `README.md`, `AGENTS.md`, and `CONTRIBUTING.md`.

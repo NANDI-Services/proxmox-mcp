@@ -91,6 +91,17 @@ Mitigation:
 - descriptor sync validation
 - release order enforces `npm` before registry publish
 
+### 8. Model-written scripts in Code Mode
+
+Risk:
+- `pve_execute` runs JavaScript authored by the model, which could try to reach the network, filesystem or environment, or fan out many destructive calls
+
+Mitigation:
+- scripts run in a local QuickJS sandbox with no network, filesystem or env access, 64 MB memory, a 30 s default timeout and at most 100 calls
+- the only capability is `pve.call`, which applies the same access tier, module, category and whitelist/blacklist policy as classic tools
+- confirm-required tools are not callable from `pve_execute`; `pve_execute_confirmed` carries `anthropic/requiresUserInteraction`, so the operator approves every script (Claude Code; other clients ignore it)
+- `PVE_TOOL_MODE=classic` removes the sandbox surface entirely
+
 ## Residual risks
 
 - `full` tier is still highly privileged by design.

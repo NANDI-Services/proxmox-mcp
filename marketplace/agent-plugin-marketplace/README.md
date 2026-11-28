@@ -16,6 +16,9 @@ This folder is a ready-to-copy scaffold for a custom plugin marketplace reposito
 - `plugins/nandi-proxmox-mcp/plugin.json`
 - `plugins/nandi-proxmox-mcp/.mcp.json`
 
+## Tool mode
+The server runs in Code Mode by default (`PVE_TOOL_MODE=code`): 3 tools (`pve_search`, `pve_execute`, `pve_execute_confirmed`) instead of ~161. Set `PVE_TOOL_MODE=classic` in the plugin `.mcp.json` env for one tool per operation.
+
 ## Notes
 - Recommended section may still be curated by platform policy.
 - Custom marketplace path is immediate and fully controlled by you.

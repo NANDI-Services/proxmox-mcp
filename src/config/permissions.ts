@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, resolve } from "node:path";
+import { codeModeHumanGateToolNames } from "../codemode/constants.js";
 import { toolCatalog } from "../tools/catalog.js";
 import type { InstanceScope } from "./instances.js";
 
@@ -33,10 +34,14 @@ export type SettingsDocument = Record<string, unknown>;
  * is friction that buys nothing, and a guard people resent is a guard people
  * find ways around.
  */
-export const humanGateToolNames = (): string[] =>
-  toolCatalog
+export const humanGateToolNames = (): string[] => [
+  ...toolCatalog
     .filter((tool) => tool.confirmRequired)
-    .flatMap((tool) => [tool.name, ...(tool.aliases ?? [])]);
+    .flatMap((tool) => [tool.name, ...(tool.aliases ?? [])]),
+  // Code Mode's confirmed-execute tool runs those same tools from a script, so
+  // it needs the same human in front of it.
+  ...codeModeHumanGateToolNames
+];
 
 /** Rule strings for one configured instance, e.g. `mcp__lab-cluster__pve_qemu_delete`. */
 export const humanGateRules = (serverKey: string): string[] =>

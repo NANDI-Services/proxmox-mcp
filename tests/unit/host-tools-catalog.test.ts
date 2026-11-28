@@ -20,6 +20,7 @@ const policy = (overrides: Partial<PolicySettings>): PolicyEngine =>
     toolBlacklist: [],
     toolWhitelist: [],
     moduleMode: "advanced",
+    toolMode: "classic",
     ...overrides
   });
 

@@ -21,6 +21,7 @@ import {
 import { writeHumanGateRules } from "../config/permissions.js";
 import { readClusterTopology, type ClusterTopology } from "../ssh/nodeRouter.js";
 import { parseTier, type AccessTier } from "./bootstrap.js";
+import { toolModeValues, type ToolMode } from "../server/policy.js";
 import {
   clientAdapters,
   defaultClientIds,
@@ -53,6 +54,8 @@ export type SetupOptions = {
   /** Emitted into the client config env block; the server defaults to `full`. */
   accessTier?: string;
   moduleMode?: string;
+  /** Emitted into the client config env block; the server defaults to `code`. */
+  toolMode?: string;
   /** Print a paste-ready config to stdout and write nothing. */
   printConfig?: boolean;
   /**
@@ -159,6 +162,22 @@ const askChoice = async <T extends string>(
 
     output.write(`  Pick a number from 1 to ${choices.length}.\n`);
   }
+};
+
+/**
+ * The tool mode is always written to the client config so the choice is visible;
+ * the server default is `code`. Validated here so a typo fails fast, not at
+ * the first server start.
+ */
+export const resolveToolMode = (value: string | undefined): ToolMode => {
+  if (value === undefined) {
+    return "code";
+  }
+  const normalized = value.trim().toLowerCase();
+  if ((toolModeValues as readonly string[]).includes(normalized)) {
+    return normalized as ToolMode;
+  }
+  throw new Error(`Unknown tool mode "${value}". Use one of: ${toolModeValues.join(", ")}.`);
 };
 
 const parsePort = (value: string): number | undefined => {
@@ -832,7 +851,8 @@ export const runSetup = async (options: SetupOptions = {}): Promise<void> => {
     const preview = instanceRef(previewName, scope, process.cwd());
     const entry = buildServerEntry(preview.configPath, {
       accessTier: options.accessTier,
-      moduleMode: options.moduleMode
+      moduleMode: options.moduleMode,
+      toolMode: resolveToolMode(options.toolMode)
     });
     process.stdout.write(renderGenericConfig(entry, preview.serverKey));
     return;
@@ -879,7 +899,8 @@ export const runSetup = async (options: SetupOptions = {}): Promise<void> => {
 
   const entry = buildServerEntry(instance.configPath, {
     accessTier,
-    moduleMode: options.moduleMode
+    moduleMode: options.moduleMode,
+    toolMode: resolveToolMode(options.toolMode)
   });
 
   const clientIdsToWrite = selectedClients;

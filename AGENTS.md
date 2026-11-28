@@ -109,10 +109,14 @@ código, contra el build que se va a publicar:
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"probe","version":"0"}}}' \
   '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
   '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-  | PVE_ACCESS_TIER=full PVE_MODULE_MODE=advanced node dist/src/cli/main.js run
+  | PVE_ACCESS_TIER=full PVE_MODULE_MODE=advanced PVE_TOOL_MODE=classic node dist/src/cli/main.js run
 ```
 
-- Esperado: 47 tools con `anthropic/requiresUserInteraction: true`.
+- Esperado: 47 tools con `anthropic/requiresUserInteraction: true`. **`PVE_TOOL_MODE=classic` es
+  obligatorio en este comando**: desde 1.0.0 el default (variable sin definir) es `code`.
+- Con `PVE_TOOL_MODE` sin definir (el default): exactamente 3 tools (`pve_search`, `pve_execute`,
+  `pve_execute_confirmed`) y 1 sola marcada, `pve_execute_confirmed`. Los 47 pertenecen al modo
+  `classic`; no cambian.
 - Los aliases (`stopVM`, `stopContainer`, `execInContainer`) tienen que estar marcados: son nombres
   de tool separados en el protocolo y su `_meta` se arma en otra rama del registry.
 - `pve_start_qemu_vm`, `startVM` y cualquier tool de lectura tienen que salir **sin** la marca.

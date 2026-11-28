@@ -42,6 +42,7 @@ export const startHarness = async (config: RuntimeConfig): Promise<Harness> => {
   // suite needs the full surface including the advanced remote-exec module.
   process.env.PVE_ACCESS_TIER = "full";
   process.env.PVE_MODULE_MODE = "advanced";
+  process.env.PVE_TOOL_MODE = "classic";
 
   const server = new McpServer({ name: "nandi-proxmox-mcp-e2e", version: "0.0.0-test" });
   registerTools(server, config, { transport: "stdio" });

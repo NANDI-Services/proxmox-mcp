@@ -220,7 +220,24 @@ jobs:
 
           echo "Registry did not converge to the expected descriptor" >&2
           exit 1
+      - name: Locate hand-written release notes
+        id: notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version")"
+          NOTES="docs/RELEASE_NOTES_${VERSION}.md"
+          if [ -f "$NOTES" ]; then
+            echo "path=${NOTES}" >> "$GITHUB_OUTPUT"
+            echo "Using ${NOTES} as the release body."
+          else
+            echo "path=" >> "$GITHUB_OUTPUT"
+            echo "No ${NOTES}; the release body is the generated list only."
+          fi
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
+          # body_path is prepended to the generated notes; append_body stays
+          # false, so a re-run overwrites the same body instead of stacking it.
+          body_path: ${{ steps.notes.outputs.path }}
           generate_release_notes: true

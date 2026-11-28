@@ -61,6 +61,12 @@ carries a `fix:` line under it.
 Tell them to restart their client so it picks up the server, then ask it to list
 their Proxmox nodes. If node names come back, the setup is done.
 
+The server runs in Code Mode by default (`PVE_TOOL_MODE=code`, written by
+`setup`): the client lists only three tools (`pve_search`, `pve_execute`,
+`pve_execute_confirmed`) and the assistant calls Proxmox operations from a short
+script. That is expected, not a misconfiguration. `PVE_TOOL_MODE=classic` shows
+one tool per operation instead.
+
 If it fails, read the error `code` first — `PROXMOX_AUTH_FAILED` is the token,
 `HOST_UNREACHABLE` and `DNS_RESOLUTION_FAILED` are almost always a VPN that is
 not up, and `TLS_ERROR` means the self-signed certificate was not accepted.

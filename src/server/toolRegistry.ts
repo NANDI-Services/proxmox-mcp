@@ -4,44 +4,10 @@ import { NodeRouter } from "../ssh/nodeRouter.js";
 import type { RuntimeConfig } from "../config/validate.js";
 import { toolCatalog } from "../tools/catalog.js";
 import { loadPolicySettings, PolicyEngine } from "./policy.js";
-import type { ToolDescriptor } from "./toolMetadata.js";
+import { asMcp, humanGateMeta, toolAnnotations } from "./mcpResult.js";
+import { invokeTool } from "./invokeTool.js";
 import { logger } from "../logging/logger.js";
-
-const asMcp = (value: unknown) => ({
-  content: [
-    {
-      type: "text" as const,
-      text: JSON.stringify(value, null, 2)
-    }
-  ]
-});
-
-const toolAnnotations = (descriptor: ToolDescriptor) => ({
-  title: descriptor.title ?? descriptor.name,
-  readOnlyHint: descriptor.accessTier === "read-only",
-  destructiveHint: descriptor.destructive,
-  idempotentHint: descriptor.idempotent,
-  openWorldHint: false
-});
-
-/**
- * Forces the client to put a human in front of every destructive call.
- *
- * `confirmRequired` alone cannot do this: the `confirm=true` it asks for is
- * supplied by the agent, not by a person, so a model that reads the rejection
- * simply retries with the flag set. It guards against an accident, not against
- * a confident agent.
- *
- * This annotation is answered by the operator instead. A client that honours it
- * prompts on every call even in permission modes that skip prompts, offers no
- * "don't ask again", and ignores allow rules and hook approvals for the tool --
- * so the person who pressed enter is the one who authorised the deletion.
- *
- * Emitted only when true: any other value is ignored by spec, and an explicit
- * `false` would read like a considered exemption rather than a plain no.
- */
-const humanGateMeta = (descriptor: ToolDescriptor): Record<string, true> =>
-  descriptor.confirmRequired ? { "anthropic/requiresUserInteraction": true } : {};
+import { registerCodeModeTools } from "../codemode/register.js";
 
 type RegistryOptions = {
   transport: "stdio" | "http";
@@ -61,17 +27,29 @@ export const registerTools = (server: McpServer, config: RuntimeConfig, options:
   // cached for the process lifetime instead of being probed on every call.
   const router = new NodeRouter(proxmoxClient, config);
 
-  const policy = new PolicyEngine(loadPolicySettings());
+  const settings = loadPolicySettings();
+  const toolMode = settings.toolMode;
+  const policy = new PolicyEngine(settings);
+  const toolContext = { client: proxmoxClient, ssh, router, transport: options.transport };
   let registered = 0;
   // Which canonical tools survived policy filtering. Prompt recipes are gated
   // on this so a read-only install is never offered a recipe it cannot run.
   const registeredNames = new Set<string>();
 
-  for (const descriptor of toolCatalog) {
-    if (!policy.shouldRegister(descriptor, options.transport)) {
-      continue;
-    }
+  // Canonical tools that survived policy: the classic registration set, and the
+  // only set the Code Mode sandbox can call.
+  const callable = toolCatalog.filter((descriptor) => policy.shouldRegister(descriptor, options.transport));
 
+  if (toolMode !== "classic") {
+    registered += registerCodeModeTools(server, callable, toolContext, policy);
+  }
+
+  // In `code` mode no per-catalog tools (nor aliases) are registered. The
+  // returned name set is then empty, so prompt recipes -- which tell the model
+  // to call tools by name -- are skipped rather than left pointing at nothing.
+  const catalogTools = toolMode === "code" ? [] : callable;
+
+  for (const descriptor of catalogTools) {
     server.registerTool(
       descriptor.name,
       {
@@ -90,42 +68,8 @@ export const registerTools = (server: McpServer, config: RuntimeConfig, options:
           deprecated: descriptor.deprecated === true
         }
       },
-      async (args) => {
-        if (descriptor.argGuard) {
-          const validation = descriptor.argGuard(args as Record<string, unknown>);
-          if (!validation.ok) {
-            return asMcp({
-              ok: false,
-              error: {
-                code: "TOOL_INPUT_REJECTED",
-                message: validation.message ?? "Input rejected by tool guard.",
-                hint: validation.hint
-              },
-              meta: {
-                tool: descriptor.name
-              }
-            });
-          }
-        }
-
-        const guard = policy.guardConfirmation(descriptor, args as Record<string, unknown>);
-        if (!guard.ok) {
-          return asMcp({
-            ok: false,
-            error: {
-              code: "CONFIRMATION_REQUIRED",
-              message: guard.message,
-              hint: "Re-run with confirm=true to execute this operation.",
-              impact: guard.impact
-            },
-            meta: {
-              tool: descriptor.name
-            }
-          });
-        }
-
-        return asMcp(await descriptor.execute(args as Record<string, unknown>, { client: proxmoxClient, ssh, router, transport: options.transport }));
-      }
+      async (args) =>
+        asMcp(await invokeTool(descriptor, args as Record<string, unknown>, { ctx: toolContext, policy, toolLabel: descriptor.name }))
     );
     registered += 1;
     registeredNames.add(descriptor.name);
@@ -146,49 +90,20 @@ export const registerTools = (server: McpServer, config: RuntimeConfig, options:
             deprecated: true
           }
         },
-        async (args) => {
-          if (descriptor.argGuard) {
-            const validation = descriptor.argGuard(args as Record<string, unknown>);
-            if (!validation.ok) {
-              return asMcp({
-                ok: false,
-                error: {
-                  code: "TOOL_INPUT_REJECTED",
-                  message: validation.message ?? "Input rejected by tool guard.",
-                  hint: validation.hint
-                },
-                meta: {
-                  tool: alias,
-                  aliasFor: descriptor.name
-                }
-              });
-            }
-          }
-
-          const guard = policy.guardConfirmation(descriptor, args as Record<string, unknown>);
-          if (!guard.ok) {
-            return asMcp({
-              ok: false,
-              error: {
-                code: "CONFIRMATION_REQUIRED",
-                message: guard.message,
-                hint: "Re-run with confirm=true to execute this operation.",
-                impact: guard.impact
-              },
-              meta: {
-                tool: alias,
-                aliasFor: descriptor.name
-              }
-            });
-          }
-
-          return asMcp(await descriptor.execute(args as Record<string, unknown>, { client: proxmoxClient, ssh, router, transport: options.transport }));
-        }
+        async (args) =>
+          asMcp(
+            await invokeTool(descriptor, args as Record<string, unknown>, {
+              ctx: toolContext,
+              policy,
+              toolLabel: alias,
+              aliasFor: descriptor.name
+            })
+          )
       );
       registered += 1;
     }
   }
 
-  logger.info("Tool registry initialized", { registered, transport: options.transport });
+  logger.info("Tool registry initialized", { registered, transport: options.transport, toolMode });
   return registeredNames;
 };

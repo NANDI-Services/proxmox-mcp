@@ -23,12 +23,22 @@ const parseCsv = (value: string | undefined): string[] => {
 const accessTierSchema = z.enum(accessTierValues).default("full");
 const moduleSchema = z.enum(moduleScopeValues).default("core");
 
+/**
+ * How tools are exposed: `classic` registers every catalog tool, `code` only the
+ * Code Mode tools (search + sandboxed execute), `both` registers both sets.
+ * Defaults to `code` (since 1.0.0); set PVE_TOOL_MODE=classic for the old surface.
+ */
+export const toolModeValues = ["classic", "code", "both"] as const;
+export type ToolMode = (typeof toolModeValues)[number];
+const toolModeSchema = z.enum(toolModeValues).default("code");
+
 export type PolicySettings = {
   accessTier: AccessTier;
   categoryAllowlist: string[];
   toolBlacklist: string[];
   toolWhitelist: string[];
   moduleMode: "core" | "advanced";
+  toolMode: ToolMode;
 };
 
 export const loadPolicySettings = (): PolicySettings => {
@@ -37,7 +47,8 @@ export const loadPolicySettings = (): PolicySettings => {
     categoryAllowlist: parseCsv(process.env.PVE_CATEGORIES).map((item) => item.toLowerCase()),
     toolBlacklist: parseCsv(process.env.PVE_TOOL_BLACKLIST).map(normalizeToolName),
     toolWhitelist: parseCsv(process.env.PVE_TOOL_WHITELIST).map(normalizeToolName),
-    moduleMode: moduleSchema.parse(process.env.PVE_MODULE_MODE)
+    moduleMode: moduleSchema.parse(process.env.PVE_MODULE_MODE),
+    toolMode: toolModeSchema.parse(process.env.PVE_TOOL_MODE)
   };
 };
 
@@ -76,6 +87,11 @@ export class PolicyEngine {
     }
 
     return true;
+  }
+
+  /** True when the tool name is in PVE_TOOL_BLACKLIST. */
+  public isBlocked(name: string): boolean {
+    return this.settings.toolBlacklist.includes(name);
   }
 
   public guardConfirmation(descriptor: ToolDescriptor, args: Record<string, unknown>): ConfirmGuard {

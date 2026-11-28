@@ -29,6 +29,8 @@ nandi-proxmox-mcp setup `
   --ssh-key-path "$env:USERPROFILE\\.ssh\\id_ed25519"
 ```
 
+Setup writes `PVE_TOOL_MODE=code` (Code Mode: 3 tools instead of ~161) into the client config. Edit it to `classic` if you want one tool per operation.
+
 ## 4. Validate
 ```powershell
 nandi-proxmox-mcp doctor --check mcp-config,nodes,vms,cts,node-status,remote-op

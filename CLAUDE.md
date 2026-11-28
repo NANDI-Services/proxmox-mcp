@@ -49,6 +49,16 @@ All ~147 tools are descriptors in one array, `toolCatalog` in `src/tools/catalog
 
 `registerTools` returns the set of canonical tool names that survived policy filtering. `src/server/prompts.ts` uses it: each prompt recipe declares the tools it needs and is skipped when they are absent, so a `read-only` install is never offered a recipe it cannot run. A recipe naming a tool that does not exist fails silently by simply never registering — `tests/unit/prompts.test.ts` pins every name against `toolCatalog` for that reason.
 
+### Code Mode is the default surface
+
+Since 1.0.0 `PVE_TOOL_MODE` defaults to `code` (`classic` and `both` remain; `setup` writes `PVE_TOOL_MODE` explicitly, `--tool-mode`). The server then registers only three tools: `pve_search`, `pve_execute` and `pve_execute_confirmed`, instead of the catalog one by one. Tests and probes that need the full catalog must set `PVE_TOOL_MODE=classic` before building the server.
+
+- The callable set is the **policy-filtered catalog**: whatever tier, module mode and allow/block lists would have registered in classic is what scripts can call, nothing more.
+- The sandbox lives in `src/codemode/` (`sandbox.ts` runs the script, `search.ts` backs `pve_search`, `register.ts` wires the three tools).
+- `invokeTool` (`src/server/invokeTool.ts`) is the pipeline shared with classic registration: `argGuard`, the confirmation guard, then `descriptor.execute` (which is where `runGuarded` applies). Code Mode adds no second path to a Proxmox call.
+- The human gate sits on `pve_execute_confirmed` only (same `anthropic/requiresUserInteraction` `_meta`). `pve_execute` refuses confirm-required tools; the confirmed tool is omitted when nothing confirm-required is callable.
+- Prompts are **not** registered in code mode: recipes tell the model to call tools by name, and those names do not exist on the wire.
+
 ### Every call goes through the guardian
 
 `apiTool` wraps execution in `runGuarded` (`src/guardian/guardian.ts`): timeout, retry, and error mapping. Two consequences worth knowing before touching it:

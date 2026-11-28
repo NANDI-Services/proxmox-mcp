@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.NANDI-Services/nandi-proxmox-mcp",
-  "description": "MCP server for Proxmox VE management (VM, LXC, nodes)",
+  "description": "MCP server for Proxmox VE management (VM, LXC, nodes). Code Mode: 3 tools cover 140+ operations.",
   "repository": {
     "url": "https://github.com/NANDI-Services/proxmox-mcp",
     "source": "github"

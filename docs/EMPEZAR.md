@@ -10,8 +10,12 @@ Son tres pasos y unos diez minutos.
 ## Qué es esto, en tres oraciones
 
 Un **MCP** es un programa que le da herramientas a un asistente de IA. Este en
-particular le da 147 herramientas para operar Proxmox: listar nodos, prender y
-apagar máquinas, revisar backups, mirar el storage.
+particular le da al asistente acceso a unas 147 operaciones de Proxmox: listar
+nodos, prender y apagar máquinas, revisar backups, mirar el storage. Desde la
+1.0.0 usa **Code Mode**: el asistente ve sólo 3 herramientas (`pve_search`,
+`pve_execute`, `pve_execute_confirmed`) y las operaciones las invoca desde un
+script corto, con lo que ocupa un 96 % menos de contexto. Si preferís una
+herramienta por operación, `PVE_TOOL_MODE=classic` lo restaura.
 
 Vos seguís mandando. El asistente no puede hacer nada que vos no le hayas
 habilitado, y las operaciones destructivas exigen una confirmación explícita.
@@ -229,7 +233,10 @@ borrá el token con `pveum user token remove mcp@pve nandi`.
 
 Estas herramientas operan infraestructura real. En el nivel `full`, el asistente
 puede borrar máquinas y ejecutar comandos como root adentro de un contenedor, y
-la única barrera es una confirmación que el propio modelo puede marcar.
+la única barrera de software es una confirmación que el propio modelo puede
+marcar. En Code Mode, las operaciones que exigen confirmación sólo se pueden
+correr con `pve_execute_confirmed`, que tu cliente te pide aprobar en cada
+script (Claude Code 2.1.199 o posterior).
 
 Por eso: empezá en `read-only`, dale al token de Proxmox el permiso mínimo que
 te sirva, y tratá ese token como lo que es, una credencial con alcance real.
@@ -241,6 +248,6 @@ Si querés el detalle completo: [`THREAT_MODEL.md`](THREAT_MODEL.md).
 ## Seguir leyendo
 
 - [`CLAUDE_CODE_SETUP.md`](CLAUDE_CODE_SETUP.md) — referencia detallada, en inglés
-- [`TOOLS.md`](TOOLS.md) — las 143 herramientas
+- [`TOOLS.md`](TOOLS.md) — el catálogo completo de operaciones (en Code Mode se llaman desde `pve_execute`; en modo `classic`, una por una)
 - [`PERMISSIONS.md`](PERMISSIONS.md) — qué permisos necesita cada una
 - [`TROUBLESHOOTING.md`](TROUBLESHOOTING.md) — problemas menos frecuentes

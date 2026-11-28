@@ -1,9 +1,59 @@
 <!-- doc-governance:map v1 -->
-sealed_sha: 1d139e9643be8ee4c304ce1789d841e58791d254
-sealed_at: 2026-08-13T20:20:29.293Z
+sealed_sha: 2ab28dfa893ef7d9f2c5707b36b7451680c30e43
+sealed_at: 2026-11-28T21:08:28.927Z
 tool_version: 0.9.5
 sealed_dirty:
-  - 6be9f04354099bbe7eac232ebd4f816198301947 CLAUDE.md
+  - ea70461f350398893871f08cc09660360065b523 .github/workflows/release.yml
+  - 891ea1e2baddbab0cada0c8a915c58d134e735bd .mcp/server.json
+  - aa848c10d46820d661127b2e78c7d23dcef4bbda AGENTS.md
+  - 61af3258e2364a155fb8723638bf60908af6afea CLAUDE.md
+  - 64a8fcb35af005daee1ac78326f74fae092c6476 CONTRIBUTING.md
+  - d7a59e1d10d570e3fdb74dd4e4b2b23736f61f4b COOKBOOK.md
+  - 33b96d3941c42f6aa7c32d684bff642b21d69559 README.md
+  - 03f99e576e9d515ac8e7c273f152aabb3cc5433f SECURITY.md
+  - d0079438e1f498e2a88d13e4110587b60983a3d6 docs/CLAUDE_CODE_SETUP.md
+  - 2d7778b2be64392ff9e083cf1bb2206eb04ae866 docs/EMPEZAR.md
+  - 40c108bfe9e9dedb8c8e2ab6ce552406480171da docs/FAQ.md
+  - a12ab5d6a9ce64fe6eb77c6f6f61cc364b90a438 docs/INSTALL_WINDOWS.md
+  - 6cc4f02db23806f026f9771a0fc6f2f334863ae9 docs/PERMISSIONS.md
+  - e03314f861d93f95fb8510f78875fc2b1be16aa7 docs/QUICKSTART.md
+  - 3a3d26d628ae3fcffaaa02936d7939690e91c03c docs/RELEASE_NOTES_1.0.0.md
+  - bc7c26b0e14d0fe0ba065995bfab81bfe084c218 docs/SECURITY.md
+  - e0d1e2938294a9f358bc21cfb3e02ab530ddc82e docs/THREAT_MODEL.md
+  - 02c4d143079086215b3fd201ecf9a6c4df591fb8 docs/TROUBLESHOOTING.md
+  - e1ecea848e31eadcd44d76419eccad74863380ab docs/VSCODE_SETUP.md
+  - f66027f82e2db4387faa73dc271a5f6fe15b0f79 marketplace/agent-plugin-marketplace/README.md
+  - 11b7fca3679b8e073a36389211b9413abe2872ad marketplace/agent-plugin-marketplace/plugins/nandi-proxmox-mcp/commands/setup.md
+  - f594f58cc506f50ec80005b3dfef07d99d279a20 marketplace/listing.md
+  - 891ea1e2baddbab0cada0c8a915c58d134e735bd marketplace/mcp-registry/server.json
+  - e598b514ca9c4ba6b7223df03da5708334749c3d marketplace/security.md
+  - 1e1de410a5a57b51c99dc45c5d86985e43c3a62f mcp-manifest.json
+  - 4584311f92562497945b6022feed6f19467dd1e0 package-lock.json
+  - 8d10b4bb041e870deec854f5d0bfaf54edc9e7a8 package.json
+  - da935eecf0a94fd5682bc88365f0786a6735bdb4 scripts/validate-live-tools.mjs
+  - 8701891b01198910771123dd2cd47041ef27800b src/cli/main.ts
+  - f6edc21a46651be01406aa595098a92e9a3b3f17 src/cli/setup.ts
+  - abb9656117a724a4f4251202fed937a8d76c9882 src/codemode/constants.ts
+  - b03419ea3a19babf667c884e2f6f378424d901d7 src/codemode/register.ts
+  - 02e8db8e7eb46f9c2ed999240cb3bed43ec7d0d4 src/codemode/sandbox.ts
+  - 5a3d470d3dd03f138132c77bbd14d652248dbbad src/codemode/search.ts
+  - d78820301a88dc57ab6430ee0683b8e01fd4238f src/config/installDescriptor.ts
+  - b89a4683fe4f8cdf20a272761c46e47593b238f0 src/config/permissions.ts
+  - 9652ed538e3fa8f184192cf185ecf6e162aad7c1 src/server/invokeTool.ts
+  - e39e97f5171bbee4094db4341f358616fa10f935 src/server/mcpResult.ts
+  - 49d92b35fe2cbb135edd4ca159be077b62d091a9 src/server/policy.ts
+  - b0bab5ff900259ebc5fd4202257ff05636b76e61 src/server/toolRegistry.ts
+  - 0c5b1f6ee0986beb11cf259cbdec9fceb767acef tests/e2e/mcpHarness.ts
+  - f8996e13acd7053fb387c6a372efbeb286d07d62 tests/integration/prompt-protocol.test.ts
+  - 1978be6c0f3b182e01b6d9d2db80d10367d05e52 tests/unit/catalog-policy.test.ts
+  - 17edf9cc404502766b1f772485a3012f7bf54dcf tests/unit/clients.test.ts
+  - 10e9acb5b2ea2445986f46026d09778faf1361ad tests/unit/codemode-registration.test.ts
+  - 5c9792046f13e10d45df3468316c47acd9be3883 tests/unit/codemode-sandbox.test.ts
+  - 2eac15c019ee493a72b37ca54584dc66f90bc5f4 tests/unit/codemode-search.test.ts
+  - 5e954d9430a23e995dde577f294070d7099124e8 tests/unit/host-tools-catalog.test.ts
+  - 4b57ec16415d45e08106ea407b08c9832fd19ea3 tests/unit/human-gate.test.ts
+  - af0f8a40acb4811e63a7c45b1b96e8b3112b77ef tests/unit/permissions.test.ts
+  - 64036554435a26883a929dff3986b4b61098f226 tests/unit/setup-options.test.ts
 
 ## Inventory
 
@@ -56,6 +106,12 @@ code_refs:
 title: Changelog
 headings:
   - H1: Changelog
+  - H2: 0.4.1 - 2026-10-26
+  - H3: Fixed
+  - H2: 0.4.0 - 2026-10-26
+  - H3: Added
+  - H2: 0.3.3 - 2026-08-13
+  - H3: Changed
   - H2: 0.3.2 - 2026-08-13
   - H3: Fixed
   - H2: 0.3.1 - 2026-08-13
@@ -88,7 +144,10 @@ code_refs:
   - 0.1.1
   - 0.1.2
   - 0.1.3
+  - 0.2.4
   - 0.3.0
+  - 0.3.1
+  - 0.3.2
   - @modelcontextprotocol/sdk
   - FAQ.md
   - NANDI-Services/proxmox-mcp
@@ -101,13 +160,17 @@ code_refs:
   - docs/CLAUDE_CODE_SETUP.md
   - docs/E2E_LIVE_REPORT.json
   - docs/EMPEZAR.md
+  - docs/RELEASE.md
   - docs/TOOLS.md
   - emulator/
   - emulator/README.md
   - error.cause
   - io.github.NANDI-Services/nandi-proxmox-mcp
+  - marketplace/mcp-registry/README.md
   - mcp-manifest.json
+  - package.json
   - permissions.ask
+  - release.yml
 
 ### CLAUDE.md
 title: CLAUDE.md
@@ -118,6 +181,7 @@ headings:
   - H3: The CLI has an interactive path that is easy to disable by accident
   - H2: Architecture
   - H3: Tools are data, not handlers
+  - H3: Code Mode is the default surface
   - H3: Every call goes through the guardian
   - H3: Which tools exist depends on the environment
   - H3: Destructive tools need a human, and the wiring is not inside the tool
@@ -136,6 +200,7 @@ code_refs:
   - AGENTS.md
   - anthropic/requiresUserInteraction
   - config.json
+  - descriptor.execute
   - docs/E2E_LIVE_REPORT.json
   - docs/TOOLS.md
   - emulator/
@@ -144,9 +209,13 @@ code_refs:
   - package.json
   - permissions.ask
   - process.env
+  - register.ts
+  - sandbox.ts
   - scripts/validate-live-tools.mjs
   - scripts/validate-package-metadata.mjs
+  - search.ts
   - src/
+  - src/codemode/
   - src/config/clients.ts
   - src/config/fileConfig.ts
   - src/config/instances.ts
@@ -154,6 +223,7 @@ code_refs:
   - src/guardian/errorMap.ts
   - src/guardian/guardian.ts
   - src/proxmox/client.ts
+  - src/server/invokeTool.ts
   - src/server/mcpServer.ts
   - src/server/policy.ts
   - src/server/prompts.ts
@@ -202,7 +272,8 @@ headings:
   - H1: COOKBOOK
   - H2: 1) Cluster inventory and visibility
   - H3: Get a quick cluster overview
-code_refs: []
+code_refs:
+  - Promise.all
 
 ### README.md
 title: NANDI Proxmox MCP
@@ -216,6 +287,7 @@ headings:
   - H2: Runtime configuration
   - H3: Environment variables
   - H3: Local config file
+  - H2: Code Mode
   - H2: Quick start
   - H2: Security Model & Residual Risk
   - H3: Trust Assumptions
@@ -247,12 +319,15 @@ code_refs:
   - 127.0.0.1
   - AGENTS.md
   - CONTRIBUTING.md
+  - Promise.all
   - README.md
+  - anthropic/requiresUserInteraction
   - auto-release.yml
   - core.hooksPath
   - docs/TOOLS.md
   - package.json
   - permissions.ask
+  - pve.tools
   - release.yml
   - scripts/set-version.mjs
   - scripts/validate-package-metadata.mjs
@@ -286,6 +361,7 @@ headings:
   - H1: Using this MCP with Claude Code (and any other agent CLI)
   - H2: Before you start
   - H2: Setup
+  - H3: Tool mode: Code Mode by default (1.0.0)
   - H3: Start read-only
   - H2: More than one Proxmox
   - H2: Clusters
@@ -299,8 +375,13 @@ code_refs:
   - .vscode/mcp.json
   - /mcp
   - PROXMOX_SETUP.md
+  - Promise.all
   - SSH_SETUP.md
+  - anthropic/requiresUserInteraction
   - docs/THREAT_MODEL.md
+  - permissions.ask
+  - pve.call
+  - tools/list
 
 ### docs/EMPEZAR.md
 title: Empezar de cero
@@ -342,6 +423,7 @@ headings:
   - H2: Is Windows the only platform?
   - H2: Where are secrets stored?
   - H2: Is HTTP transport supported?
+  - H2: Why does my client show only three tools?
   - H2: I have never used an MCP before. Where do I start?
 code_refs: []
 
@@ -398,6 +480,8 @@ headings:
   - H2: Tier model
   - H2: Network exposure
 code_refs:
+  - /etc/network
+  - /etc/pve
   - 0.0.0.0
 
 ### docs/PROXMOX_SETUP.md
@@ -425,12 +509,14 @@ headings:
   - H2: Fast install (Windows)
   - H2: Fast run (without global install)
   - H2: Fast repeatable setup (existing Proxmox server)
+  - H2: Tool mode (new in 1.0.0)
   - H2: Doctor against your real Proxmox
   - H2: One-command Windows install
   - H2: What you need before setup
 code_refs:
   - .nandi-proxmox-mcp/config.json
   - .vscode/mcp.json
+  - CLAUDE_CODE_SETUP.md
   - EMPEZAR.md
   - PROXMOX_SETUP.md
   - SSH_SETUP.md
@@ -501,6 +587,26 @@ headings:
   - H2: Notes
 code_refs: []
 
+### docs/RELEASE_NOTES_1.0.0.md
+title: nandi-proxmox-mcp 1.0.0: Code Mode
+headings:
+  - H1: nandi-proxmox-mcp 1.0.0: Code Mode
+  - H2: Why
+  - H2: What changes
+  - H2: What does not change
+  - H2: Sandbox limits
+  - H2: Upgrading
+  - H2: New dependency
+code_refs:
+  - .claude/settings.json
+  - .mcp.json
+  - .vscode/mcp.json
+  - Promise.all
+  - anthropic/requiresUserInteraction
+  - console.log
+  - permissions.ask
+  - pve.call
+
 ### docs/SECURITY.md
 title: Security Guide
 headings:
@@ -512,6 +618,7 @@ headings:
   - H3: Proxmox API token
   - H3: SSH batch access
   - H2: Access control model
+  - H3: Code Mode sandbox
   - H2: Destructive operations
   - H2: HTTP transport hardening
   - H2: Config and file handling
@@ -523,6 +630,8 @@ code_refs:
   - .nandi-proxmox-mcp/config.json
   - /mcp
   - 0.0.0.0
+  - anthropic/requiresUserInteraction
+  - pve.call
 
 ### docs/SSH_SETUP.md
 title: SSH Setup (Windows)
@@ -551,9 +660,12 @@ headings:
   - H3: 5. Memory pressure from unbounded subprocess output
   - H3: 6. Oversized or abusive HTTP requests
   - H3: 7. Supply-chain drift and unverifiable artifacts
+  - H3: 8. Model-written scripts in Code Mode
   - H2: Residual risks
 code_refs:
   - /mcp
+  - anthropic/requiresUserInteraction
+  - pve.call
 
 ### docs/TOOLS.md
 title: Tool Catalog
@@ -581,13 +693,17 @@ headings:
   - H2: 7) MCP config invalid or not discovered
   - H3: Symptoms
   - H3: Fix
-  - H2: 8) Manifest install fails
+  - H2: 8) Client shows only 3 tools, or a script cannot call a tool
+  - H3: Symptoms
+  - H3: Fix
+  - H2: 9) Manifest install fails
   - H3: Symptoms
   - H3: Fix
 code_refs:
   - .vscode/mcp.json
   - /
   - mcp-manifest.json
+  - tools/list
 
 ### docs/VSCODE_SETUP.md
 title: VS Code MCP Setup
@@ -624,8 +740,10 @@ headings:
   - H1: Agent Plugin Marketplace scaffold
   - H2: How to use
   - H2: Plugin payload
+  - H2: Tool mode
   - H2: Notes
 code_refs:
+  - .mcp.json
   - NANDI-Services/nandi-plugins-marketplace
   - plugins/nandi-proxmox-mcp/.mcp.json
   - plugins/nandi-proxmox-mcp/plugin.json

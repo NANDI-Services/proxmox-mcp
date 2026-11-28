@@ -16,7 +16,8 @@ const policy = new distPolicy.PolicyEngine({
   categoryAllowlist: [],
   toolBlacklist: [],
   toolWhitelist: [],
-  moduleMode: "advanced"
+  moduleMode: "advanced",
+  toolMode: "classic"
 });
 
 const nodes = await client.requestEndpoint({ id: "nodes.list", method: "GET", path: "/api2/json/nodes" }, {});

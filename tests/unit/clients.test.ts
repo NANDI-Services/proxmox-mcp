@@ -137,14 +137,16 @@ describe("client adapters", () => {
       expect(entry.env).toEqual({ NANDI_PROXMOX_CONFIG: "C:/proj/.nandi-proxmox-mcp/config.json" });
     });
 
-    it("emits the access tier and module mode when given", () => {
+    it("emits the access tier, module mode and tool mode when given", () => {
       const restricted = buildServerEntry("C:/proj/config.json", {
         accessTier: "read-only",
-        moduleMode: "core"
+        moduleMode: "core",
+        toolMode: "code"
       });
 
       expect(restricted.env?.PVE_ACCESS_TIER).toBe("read-only");
       expect(restricted.env?.PVE_MODULE_MODE).toBe("core");
+      expect(restricted.env?.PVE_TOOL_MODE).toBe("code");
     });
   });
 
