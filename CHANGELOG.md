@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 - 2026-11-28
+
+### Breaking changes
+
+- Code Mode is the default tool surface
+
 ## 0.4.1 - 2026-10-26
 
 ### Fixed
