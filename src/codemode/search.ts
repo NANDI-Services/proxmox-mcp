@@ -71,6 +71,59 @@ const summarize = (descriptor: ToolDescriptor, full: boolean): ToolSummary => ({
 
 const tokenize = (value: string): string[] => value.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 
+/** Splits `pve_get_qemu_status` and legacy `getVMStatus` alike into words. */
+const nameWordsOf = (name: string): string[] =>
+  tokenize(name.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2"));
+
+/**
+ * The catalog speaks Proxmox (`qemu`, `lxc`); people and models ask for VMs and
+ * containers. Each query word also matches these catalog words.
+ */
+const SYNONYMS: Record<string, readonly string[]> = {
+  vm: ["qemu"],
+  virtual: ["qemu"],
+  machine: ["qemu"],
+  container: ["lxc"],
+  ct: ["lxc"],
+  guest: ["qemu", "lxc"],
+  host: ["node"],
+  server: ["node"],
+  log: ["syslog"],
+  logs: ["syslog"]
+};
+
+/** Query words that ask to change the cluster rather than read it. */
+const WRITE_VERBS = new Set([
+  "create", "delete", "remove", "update", "set", "start", "stop", "shutdown", "reboot", "reset",
+  "suspend", "resume", "migrate", "clone", "restore", "rollback", "resize", "run", "exec", "execute"
+]);
+
+const VERBS = new Set([...WRITE_VERBS, "get", "list", "show", "read"]);
+
+const conceptFor =(token: string): readonly string[] => [token, ...(SYNONYMS[token] ?? SYNONYMS[singular(token)] ?? [])];
+
+// Used only to look up synonyms (`vms` -> `vm`). Matching never rewrites a
+// word -- `wordMatches` tries the plural both ways -- so `status` stays whole.
+const singular = (word: string): string => (word.length > 2 && word.endsWith("s") ? word.slice(0, -1) : word);
+
+/** Whole-word match, so `vm` does not match `vmid`; plurals match either way. */
+const wordMatches = (word: string, term: string): boolean =>
+  word === term || word === `${term}s` || term === `${word}s`;
+
+const hasAny = (words: readonly string[], concept: readonly string[]): boolean =>
+  concept.some((term) => words.some((word) => wordMatches(word, term)));
+
+// The catalog is static, so each descriptor's words are computed once.
+const toolWords = new WeakMap<ToolDescriptor, { nameWords: string[]; otherWords: string[] }>();
+const wordsFor = (tool: ToolDescriptor): { nameWords: string[]; otherWords: string[] } => {
+  let words = toolWords.get(tool);
+  if (!words) {
+    words = { nameWords: nameWordsOf(tool.name), otherWords: tokenize(`${tool.description} ${tool.category}`) };
+    toolWords.set(tool, words);
+  }
+  return words;
+};
+
 /**
  * Searches the callable catalog. `tools` must already be policy-filtered, so a
  * tool the server would not register is never advertised here either.
@@ -102,23 +155,44 @@ export const searchTools = (tools: readonly ToolDescriptor[], input: SearchInput
   }
 
   const limit = input.limit ?? DEFAULT_LIMIT;
+  const concepts = tokens.map(conceptFor);
+  // A query that does not ask to change anything is a read: among equally good
+  // matches, operations that cannot change the cluster come first.
+  const wantsWrite = tokens.some((token) => WRITE_VERBS.has(token));
   const scored = pool
     .map((tool) => {
-      const name = tool.name.toLowerCase();
-      const rest = `${tool.description} ${tool.category}`.toLowerCase();
+      const { nameWords, otherWords } = wordsFor(tool);
       let score = 0;
       let matched = 0;
-      for (const token of tokens) {
-        const inName = name.includes(token);
-        const inRest = rest.includes(token);
-        if (inName) score += 3;
+      // Verbs (`list`, `get`, `delete`) are shared by dozens of tools; the noun
+      // says which resource is meant, so a tool matching only the verb ranks
+      // below one that matches the resource.
+      let nounsMatched = 0;
+      for (const [index, concept] of concepts.entries()) {
+        const inName = hasAny(nameWords, concept);
+        const inRest = hasAny(otherWords, concept);
+        // The word the caller typed beats a synonym: `list vms` prefers
+        // `pve_list_qemu_vms` over `pve_list_qemu_templates`.
+        if (inName) score += hasAny(nameWords, [concept[0] ?? ""]) ? 3 : 2;
         if (inRest) score += 1;
-        if (inName || inRest) matched += 1;
+        if (inName || inRest) {
+          matched += 1;
+          if (!VERBS.has(tokens[index] ?? "")) nounsMatched += 1;
+        }
       }
-      return { tool, score, matched };
+      const readFirst = wantsWrite ? 0 : Number(tool.accessTier === "read-only");
+      return { tool, score, matched, nounsMatched, readFirst };
     })
     .filter((entry) => tokens.length === 0 || entry.matched > 0)
-    .sort((a, b) => Number(a.tool.deprecated === true) - Number(b.tool.deprecated === true) || b.matched - a.matched || b.score - a.score || a.tool.name.localeCompare(b.tool.name));
+    .sort(
+      (a, b) =>
+        Number(a.tool.deprecated === true) - Number(b.tool.deprecated === true) ||
+        b.matched - a.matched ||
+        b.nounsMatched - a.nounsMatched ||
+        b.readFirst - a.readFirst ||
+        b.score - a.score ||
+        a.tool.name.localeCompare(b.tool.name)
+    );
 
   return {
     ok: true,

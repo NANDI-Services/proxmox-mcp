@@ -88,3 +88,38 @@ describe("pve_search", () => {
     expect(out.tools[1]?.deprecated).toBe(true);
   });
 });
+
+// Queries a model actually writes, against the real catalog. Each case failed
+// before ranking learned the catalog's vocabulary (qemu/lxc), whole-word
+// matching and read intent.
+describe("pve_search ranking on real queries", () => {
+  const names = (query: string, limit = 5): string[] =>
+    (searchTools(callable(), { query, limit }) as Listing).tools.map((tool) => tool.name);
+  const tiers = new Map(toolCatalog.map((tool) => [tool.name, tool.accessTier]));
+
+  it.each([
+    ["storage status", "pve_get_storage_status"],
+    ["vm status", "pve_get_qemu_status"],
+    ["list vms", "pve_list_qemu_vms"],
+    ["delete vm", "pve_qemu_delete"],
+    ["snapshot vm", "pve_qemu_create_snapshot"],
+    ["stop container", "pve_stop_lxc_container"],
+    ["list containers", "pve_list_lxc_containers"],
+    ["create storage", "pve_create_storage"]
+  ])("'%s' ranks %s first", (query, expected) => {
+    expect(names(query)[0]).toBe(expected);
+  });
+
+  it("ranks reads before writes for a query that does not ask to change anything", () => {
+    for (const query of ["storage status", "vm status", "firewall rules", "node syslog"]) {
+      const isRead = names(query).map((name) => tiers.get(name) === "read-only");
+      expect(isRead[0], query).toBe(true);
+      // Once a write appears, no read follows it.
+      expect(isRead.slice(isRead.indexOf(false) === -1 ? isRead.length : isRead.indexOf(false)), query).not.toContain(true);
+    }
+  });
+
+  it("matches whole words, so 'vm' does not pull in 'vmid'", () => {
+    expect(names("vm status", 50)).not.toContain("pve_get_next_vmid");
+  });
+});
