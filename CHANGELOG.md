@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 - 2026-11-28
+
+### Fixed
+
+- rank pve_search results by intent and Proxmox vocabulary
+
 ## 1.0.0 - 2026-11-28
 
 ### Breaking changes
