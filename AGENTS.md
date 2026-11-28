@@ -50,7 +50,9 @@ el push del bump a main lo rechaza la protección de rama.
 **El registry de npm es eventually consistent, y eso rompió el release de 0.3.2.** El paso que
 verifica la versión publicada corría a menos de un segundo del publish y leía la versión
 *anterior*: `0.3.2` se publicó `05:39:27.336Z` y el check todavía veía `0.3.1` a `05:39:28.09`.
-El publish había funcionado; falló el que lo mira. Ahora reintenta 12 veces cada 10s.
+El publish había funcionado; falló el que lo mira. Reintentaba 12 veces cada 10s, y en v1.0.0 y
+v1.0.1 tampoco alcanzó: npm ya tenía la versión pero `latest` siguió devolviendo la anterior más de
+2 minutos, y los dos releases hubo que re-lanzarlos. Ahora reintenta 30 veces cada 10s (5 minutos).
 
 Corolario que costó caro: el job murió después de publicar a npm pero antes del MCP Registry y
 del GitHub Release, y **re-ejecutarlo moría en `npm publish`** por versión ya publicada, así que

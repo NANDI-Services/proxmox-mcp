@@ -148,13 +148,16 @@ jobs:
       # to run within a second of the publish and read the *previous* version,
       # failing a release that had in fact succeeded: v0.3.2 was published at
       # 05:39:27.336Z and this step still saw 0.3.1 at 05:39:28.09.
+      # Two minutes of retries was not enough either: v1.0.0 and v1.0.1 were
+      # both on npm, yet `latest` still answered the previous version after 12
+      # attempts, and each release had to be re-dispatched. Five minutes now.
       - name: Verify published npm version
         shell: bash
         run: |
           set -euo pipefail
           EXPECTED_VERSION="$(node -p "require('./package.json').version")"
 
-          for attempt in {1..12}; do
+          for attempt in {1..30}; do
             ACTUAL_VERSION="$(npm view nandi-proxmox-mcp version --json 2>/dev/null | tr -d '"' || true)"
 
             if [[ "$ACTUAL_VERSION" == "$EXPECTED_VERSION" ]]; then
@@ -166,7 +169,7 @@ jobs:
             sleep 10
           done
 
-          echo "npm version drift: expected ${EXPECTED_VERSION}, got '${ACTUAL_VERSION}' after 2 minutes" >&2
+          echo "npm version drift: expected ${EXPECTED_VERSION}, got '${ACTUAL_VERSION}' after 5 minutes" >&2
           exit 1
       - name: Install mcp-publisher
         shell: bash
