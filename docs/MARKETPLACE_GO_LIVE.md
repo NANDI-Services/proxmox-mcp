@@ -44,9 +44,9 @@ npm run validate:package-metadata
 On a clean machine:
 
 ```powershell
-npx nandi-proxmox-mcp@1.0.1 --version
-npx nandi-proxmox-mcp@1.0.1 setup
-npx nandi-proxmox-mcp@1.0.1 doctor --check mcp-config,nodes,vms,cts,node-status,remote-op
+npx nandi-proxmox-mcp@1.1.0 --version
+npx nandi-proxmox-mcp@1.1.0 setup
+npx nandi-proxmox-mcp@1.1.0 doctor --check mcp-config,nodes,vms,cts,node-status,remote-op
 ```
 
 Then confirm:
