@@ -51,7 +51,7 @@ export type SetupOptions = {
   skipConnectivity?: boolean;
   /** Which client configs to write. Defaults to Claude Code + VS Code. */
   clients?: string;
-  /** Emitted into the client config env block; the server defaults to `full`. */
+  /** Emitted into the client config env block; the server defaults to `read-only`. */
   accessTier?: string;
   moduleMode?: string;
   /** Emitted into the client config env block; the server defaults to `code`. */
@@ -235,7 +235,7 @@ export const ask = async (options: SetupOptions, deps: WizardDeps = {}): Promise
     }
 
     // 2. How much power to hand over. Asked first and defaulted to the safest
-    //    option, because the server's own default is `full`.
+    //    option, matching the server's own default (`read-only`).
     const accessTier =
       options.accessTier !== undefined
         ? parseTier(options.accessTier)
@@ -423,7 +423,8 @@ export const resolveSetupConfig = (options: SetupOptions): RuntimeConfig => {
   const proxmoxHost = options.proxmoxHost?.trim();
   const proxmoxUser = options.proxmoxUser?.trim();
   const tokenName = options.tokenName?.trim();
-  const tokenSecret = options.tokenSecret?.trim();
+  // The env var keeps the secret out of argv (visible in process listings and shell history).
+  const tokenSecret = (options.tokenSecret ?? process.env.PROXMOX_TOKEN_SECRET)?.trim();
 
   const missing: string[] = [];
   if (!proxmoxHost) missing.push("--proxmox-host");
@@ -976,8 +977,8 @@ export const runSetup = async (options: SetupOptions = {}): Promise<void> => {
   // Only reachable on the scripted path now: the wizard always asks.
   if (!accessTier) {
     process.stdout.write(
-      "\nWarning: no --access-tier given, so the server default (`full`) applies and every\n" +
-        "destructive tool is exposed. Re-run with --access-tier read-only to start restricted.\n"
+      "\nNote: no --access-tier given, so the server default (`read-only`) applies and only\n" +
+        "inspection tools are exposed. Re-run with --access-tier read-execute or full to allow changes.\n"
     );
   } else {
     process.stdout.write(`Access tier: ${accessTier}\n`);

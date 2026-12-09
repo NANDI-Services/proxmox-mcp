@@ -198,7 +198,9 @@ const requestContext = (req: Request): Record<string, unknown> => ({
 });
 
 const startHttpServer = async (config: RuntimeConfig): Promise<RunningServer> => {
-  const host = process.env.MCP_HOST ?? "0.0.0.0";
+  // Loopback by default: the HTTP transport has no authentication, so reaching it from
+  // another machine must be an explicit choice (MCP_HOST=0.0.0.0 or a concrete interface).
+  const host = process.env.MCP_HOST ?? "127.0.0.1";
   const port = toPort(process.env.MCP_PORT);
   const expectedHost = normalizeHost(host);
   const allowedHosts = parseHostAllowList(process.env.MCP_ALLOWED_HOSTS, [config.proxmoxHost, config.sshHost]);

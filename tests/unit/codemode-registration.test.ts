@@ -73,6 +73,12 @@ describe("code mode registration", () => {
     expect(tools.filter((tool) => tool._meta?.[GATE_KEY] === true).map((tool) => tool.name)).toEqual(["pve_execute_confirmed"]);
   });
 
+  it("defaults to read-only when PVE_ACCESS_TIER is unset: nothing confirm-required is callable", async () => {
+    delete process.env.PVE_ACCESS_TIER;
+    const { names } = await connect({ PVE_TOOL_MODE: "code", PVE_MODULE_MODE: "advanced" });
+    expect([...names].sort()).toEqual(["pve_execute", "pve_search"]);
+  });
+
   it("registers both sets in both mode", async () => {
     const { names, tools } = await connect({ PVE_TOOL_MODE: "both", PVE_ACCESS_TIER: "full", PVE_MODULE_MODE: "advanced" });
     for (const name of [...CODE_TOOLS, "pve_qemu_delete", "stopVM"]) {

@@ -159,11 +159,11 @@ cliente. Esta tabla es sólo por si preferís el otro.
 | Si usás | Hacé esto |
 |---|---|
 | **Claude Code** | Lo de arriba. `setup` escribe `.mcp.json` en tu proyecto |
-| **Claude Code, con un click** | Instalá el plugin desde el marketplace. Después corré igual los pasos 1 y 2 para crear las credenciales |
+| **Claude Code** (plugin) | Todavía no hay un plugin instalable en Claude Code: el de `marketplace/` usa el formato de VS Code/Codex. Usá `npx`, que es el camino que funciona |
 | **VS Code** | Lo de arriba. `setup` escribe `.vscode/mcp.json` |
 | **Cualquier otro** | `npx nandi-proxmox-mcp setup --print-config` imprime el bloque para pegar donde tu cliente lo pida |
 
-El plugin y `npx` no son excluyentes: el plugin sólo registra el servidor, y las
+El plugin de VS Code/Codex y `npx` no son excluyentes: el plugin sólo registra el servidor, y las
 credenciales las crea `setup` en los dos casos.
 
 ---

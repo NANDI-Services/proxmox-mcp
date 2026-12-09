@@ -1,7 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { resolveSetupConfig, resolveToolMode } from "../../src/cli/setup.js";
 
 describe("setup options", () => {
+  afterEach(() => {
+    delete process.env.PROXMOX_TOKEN_SECRET;
+  });
+
   it("resolves the tool mode to code by default and rejects unknown values", () => {
     expect(resolveToolMode(undefined)).toBe("code");
     expect(resolveToolMode("Classic")).toBe("classic");
@@ -29,6 +33,17 @@ describe("setup options", () => {
       sshUser: "root",
       sshKeyPath: "C:/Users/test/.ssh/id_ed25519"
     });
+  });
+
+  it("reads the token secret from PROXMOX_TOKEN_SECRET when --token-secret is absent", () => {
+    process.env.PROXMOX_TOKEN_SECRET = "secret-from-env";
+    const config = resolveSetupConfig({
+      proxmoxHost: "pve.local",
+      proxmoxUser: "svc_mcp",
+      tokenName: "nandi-mcp",
+      sshKeyPath: "C:/Users/test/.ssh/id_ed25519"
+    });
+    expect(config.tokenSecret).toBe("secret-from-env");
   });
 
   it("fails fast when required flags are missing", () => {

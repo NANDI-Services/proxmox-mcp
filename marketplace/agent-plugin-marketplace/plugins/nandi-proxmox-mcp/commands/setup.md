@@ -10,7 +10,7 @@ Work through these in order, stopping at each one until it succeeds.
 
 ## 1. Find out where they are
 
-Run `npx nandi-proxmox-mcp list`.
+Run `npx nandi-proxmox-mcp@1.0.1 list`.
 
 - If it lists an instance, configuration already exists. Skip to step 4.
 - If it says nothing is configured, continue.
@@ -19,7 +19,7 @@ Run `npx nandi-proxmox-mcp list`.
 
 Ask whether they already have a Proxmox API token.
 
-If they do not, run `npx nandi-proxmox-mcp bootstrap --tier read-only` and tell
+If they do not, run `npx nandi-proxmox-mcp@1.0.1 bootstrap --tier read-only` and tell
 them to:
 
 1. Open the Proxmox web UI in a browser.
@@ -36,7 +36,7 @@ re-running setup, and starting permissive is hard to undo.
 
 ## 3. Run setup
 
-Tell them to run `npx nandi-proxmox-mcp setup` **in their own terminal**, not
+Tell them to run `npx nandi-proxmox-mcp@1.0.1 setup` **in their own terminal**, not
 through you — it asks for a token secret, which should not pass through a
 transcript.
 
@@ -50,7 +50,7 @@ Explain the two questions that carry consequences:
 
 ## 4. Check it
 
-Run `npx nandi-proxmox-mcp doctor`.
+Run `npx nandi-proxmox-mcp@1.0.1 doctor`.
 
 Read the report back in plain language. A `[SKIP]` line is not a problem — it is
 a check that was not requested. Only `[RED]` needs action, and each red line
@@ -70,6 +70,15 @@ one tool per operation instead.
 If it fails, read the error `code` first — `PROXMOX_AUTH_FAILED` is the token,
 `HOST_UNREACHABLE` and `DNS_RESOLUTION_FAILED` are almost always a VPN that is
 not up, and `TLS_ERROR` means the self-signed certificate was not accepted.
+
+## Plugin and project `.mcp.json`
+
+`setup` writes a project-level `.mcp.json` that registers the same server name
+(`nandi-proxmox-mcp`) this plugin registers. Both can be present at once; the
+project file is the one that carries the instance credentials and the access
+tier chosen in `setup`, so treat it as the effective configuration and remove
+whichever entry you do not want. The plugin entry pins `read-only`; the tier in
+the project `.mcp.json` is what you raise by re-running `setup`.
 
 ## Ground rules
 

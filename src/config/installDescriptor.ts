@@ -48,7 +48,7 @@ export type PolicyEnvOptions = {
  * PVE_ACCESS_TIER, PVE_MODULE_MODE and PVE_TOOL_MODE are read from the environment at
  * registration time and are not part of the JSON runtime config, so emitting
  * them here is the only way a generated config can pin the tool surface.
- * The access tier defaults to `full` and the tool mode to `code` inside the
+ * The access tier defaults to `read-only` and the tool mode to `code` inside the
  * server, which is why setup writes them explicitly rather than leaving them
  * implicit.
  */

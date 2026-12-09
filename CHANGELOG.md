@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.1.0 - 2026-12-09
+
+### Changed (behavior)
+
+- **`PVE_ACCESS_TIER` now defaults to `read-only` (was `full`).** An install that never set the
+  variable used to register every destructive tool and `pve_exec_in_container` (root through `pct
+  exec`). It now exposes inspection tools only. Installs made by `setup` are not affected: `setup`
+  writes the tier into the client config. If you relied on the implicit `full`, set
+  `PVE_ACCESS_TIER=read-execute` or `PVE_ACCESS_TIER=full` explicitly. The `setup` warning for a
+  missing `--access-tier` now says the restricted default applies.
+- **`MCP_HOST` now defaults to `127.0.0.1` (was `0.0.0.0`)** for the HTTP transport, which has no
+  authentication. To accept remote clients set `MCP_HOST=0.0.0.0` explicitly, behind an
+  authenticating proxy or on a trusted network. stdio is unaffected.
+
+### Added
+
+- `setup` reads the token secret from `PROXMOX_TOKEN_SECRET` when `--token-secret` is not given,
+  so it need not appear in argv.
+
+### Fixed
+
+- `npm run clean` works on every platform (it was cmd.exe-only).
+- The plugin's `commands/setup.md` pins `npx nandi-proxmox-mcp@<version>` like the plugin
+  `.mcp.json`, and `set-version` / `validate-package-metadata` keep those pins in sync.
+
+### Documentation
+
+- `docs/EMPEZAR.md` and the marketplace scaffold README no longer promise a one-click Claude Code
+  install: the scaffold uses the VS Code / Codex plugin format. In Claude Code use `npx
+  nandi-proxmox-mcp setup`. The plugin / project `.mcp.json` precedence is now documented.
+- README tool counts distinguish 147 catalog operations from 161 wire names with aliases, and
+  explain 47 confirm-required tools as 44 operations plus 3 aliases.
+
 ## 1.0.1 - 2026-11-28
 
 ### Fixed

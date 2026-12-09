@@ -3,7 +3,7 @@
 /**
  * Writes one version into every place that carries one.
  *
- * There are eight of them across manifests, descriptors, marketplace mirrors,
+ * There are nine of them across manifests, descriptors, marketplace mirrors,
  * docs and two TypeScript literals. Editing that by hand is how the published
  * 0.3.1 ended up introducing itself to clients as 0.2.4: the bump touched nine
  * of the nine it knew about and missed the one nobody had written down.
@@ -66,6 +66,12 @@ const rules = [
     pattern: /("nandi-proxmox-mcp@)[^"]*(")/,
     replace: (m, a, b) => `${a}${version}${b}`,
     expect: 1
+  },
+  {
+    file: "marketplace/agent-plugin-marketplace/plugins/nandi-proxmox-mcp/commands/setup.md",
+    pattern: /npx nandi-proxmox-mcp(?:@[\d.]+)?(?= )/g,
+    replace: () => `npx nandi-proxmox-mcp@${version}`,
+    expect: 4
   },
   {
     file: "docs/MARKETPLACE_GO_LIVE.md",

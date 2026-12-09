@@ -31,8 +31,6 @@ npx vitest run -t "does not retry a non-idempotent create"
 npx vitest run -c vitest.e2e.config.ts tests/e2e/cluster-routing.e2e.test.ts
 ```
 
-`npm run clean` uses cmd.exe syntax and only works on Windows.
-
 ### The CLI has an interactive path that is easy to disable by accident
 
 `setup` chooses between the wizard and the scripted path via `hasCliOverrides`, which looks **only** at `--proxmox-host`, `--proxmox-user`, `--token-name` and `--token-secret`. It cannot go back to asking "was any option defined?": commander supplies defaults for `--proxmox-realm` and `--scope`, so that test is always true and the bare `nandi-proxmox-mcp setup` dies with "missing required options" instead of prompting. `tests/unit/setupWizard.test.ts` pins this.
@@ -72,7 +70,7 @@ Relatedly, `src/proxmox/client.ts` parses the response body **after** checking t
 
 `PolicyEngine` (`src/server/policy.ts`) decides registration from `PVE_ACCESS_TIER` (`read-only` | `read-execute` | `full`), `PVE_MODULE_MODE` (`core` | `advanced`), plus category/tool allow- and block-lists. `loadPolicySettings()` reads `process.env` at registration time, so **tests must set those vars before calling `registerTools`**, not after.
 
-The server default is `full`. `setup` writes the tier explicitly into the client config so the choice is visible rather than implicit.
+The server default is `read-only` (changed from `full` in 1.1.0: least privilege when nobody chose a tier). `setup` writes the tier explicitly into the client config so the choice is visible rather than implicit; raising it to `read-execute` or `full` is always an explicit act.
 
 ### Destructive tools need a human, and the wiring is not inside the tool
 

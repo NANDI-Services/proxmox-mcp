@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { totalToolCount, toolCountByCategory } from "../../src/tools/catalog.js";
-import { PolicyEngine } from "../../src/server/policy.js";
+import { PolicyEngine, loadPolicySettings } from "../../src/server/policy.js";
 import type { ToolDescriptor } from "../../src/server/toolMetadata.js";
 
 const sampleTool: ToolDescriptor = {
@@ -82,5 +82,24 @@ describe("catalog and policy", () => {
     });
 
     expect(engine.shouldRegister(sampleTool, "http")).toBe(true);
+  });
+});
+
+describe("default access tier", () => {
+  afterEach(() => {
+    delete process.env.PVE_ACCESS_TIER;
+  });
+
+  it("is read-only when PVE_ACCESS_TIER is unset", () => {
+    delete process.env.PVE_ACCESS_TIER;
+    const settings = loadPolicySettings();
+    expect(settings.accessTier).toBe("read-only");
+    const engine = new PolicyEngine(settings);
+    expect(engine.shouldRegister(sampleTool, "stdio")).toBe(false);
+  });
+
+  it("still honours an explicit full tier", () => {
+    process.env.PVE_ACCESS_TIER = "full";
+    expect(loadPolicySettings().accessTier).toBe("full");
   });
 });

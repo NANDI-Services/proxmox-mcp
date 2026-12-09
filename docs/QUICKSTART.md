@@ -33,6 +33,9 @@ npx nandi-proxmox-mcp setup `
 
 This writes `.nandi-proxmox-mcp/config.json` and `.vscode/mcp.json` without waiting on live connectivity checks.
 
+To keep the secret out of the process listing and shell history, omit `--token-secret` and set
+`PROXMOX_TOKEN_SECRET` in the environment instead; `setup` reads it when the flag is absent.
+
 ## Tool mode (new in 1.0.0)
 
 By default the server runs in **Code Mode** (`PVE_TOOL_MODE=code`): your client
