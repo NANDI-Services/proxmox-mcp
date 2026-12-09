@@ -108,6 +108,7 @@
     "path-to-regexp": "8.4.2",
     "qs": "6.16.1",
     "undici": "7.30.1",
-    "eslint": "9.39.5"
+    "eslint": "9.39.5",
+    "cross-spawn": "7.1.2"
   }
 }
