@@ -59,7 +59,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "clean": "if exist dist rmdir /s /q dist",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
@@ -108,6 +108,7 @@
     "path-to-regexp": "8.4.2",
     "qs": "6.16.1",
     "undici": "7.30.1",
-    "eslint": "9.39.5"
+    "eslint": "9.39.5",
+    "cross-spawn": "7.1.2"
   }
 }

@@ -68,10 +68,11 @@ catalog operations: call them via `pve.call` in Code Mode, or directly in
 
 ### Start read-only
 
-`--access-tier read-only` is deliberate. The server's built-in default is
-`full`, which registers every destructive tool — delete, restore, ACL changes,
-and arbitrary command execution inside containers. Passing the flag records the
-tier in `.mcp.json` so the decision is visible instead of implicit:
+`--access-tier read-only` is the server's built-in default (before 1.1.0 it was
+`full`). `full` registers every destructive tool — delete, restore, ACL changes,
+and arbitrary command execution inside containers — so it is never implied.
+Passing the flag records the tier in `.mcp.json` so the decision is visible
+instead of implicit:
 
 ```json
 {

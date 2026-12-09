@@ -37,7 +37,7 @@ program
   .option("--proxmox-user <user>", "Proxmox user without realm")
   .option("--proxmox-realm <realm>", "Proxmox realm", "pve")
   .option("--token-name <name>", "Proxmox API token name")
-  .option("--token-secret <secret>", "Proxmox API token secret")
+  .option("--token-secret <secret>", "Proxmox API token secret (prefer the PROXMOX_TOKEN_SECRET env var: argv shows up in process listings)")
   .option("--allow-insecure-tls", "Allow self-signed TLS certificates")
   .option("--ssh-host <host>", "SSH host, defaults to Proxmox host")
   .option("--ssh-port <port>", "SSH port", Number)

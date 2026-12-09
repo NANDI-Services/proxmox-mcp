@@ -7,7 +7,7 @@ Open source MCP server for Proxmox VE, powered by NANDI Services.
 `nandi-proxmox-mcp` covers Proxmox inventory, lifecycle, storage, backup, networking, firewall, access, monitoring, SSH diagnostics, and guarded remote/container operations without removing the safety rails needed for production clusters.
 
 **Since 1.0 the server speaks [Code Mode](#code-mode) by default.** Instead of registering one MCP tool per
-operation (about 160, roughly 105,000 characters of tool definitions loaded into the model's context on every
+operation (161 names counting aliases, roughly 105,000 characters of tool definitions loaded into the model's context on every
 session), it exposes `pve_search`, `pve_execute` and `pve_execute_confirmed` (about 3,800 characters, 96% less).
 The model looks up the operations it needs and composes them in one JavaScript snippet, so a question such as
 "which VMs are running on every node" is one call instead of one call per node. Upgrading from 0.x: see
@@ -56,7 +56,8 @@ confident agent — and it never asks you anything.
 
 So the tools that can run those operations are also announced to the client as needing a person. In the
 default Code Mode that is `pve_execute_confirmed`, the only tool that can call a confirm-required operation;
-in classic mode it is each of the 47 confirm-required tools:
+in classic mode it is each of the 47 confirm-required tools (the 44 catalog operations marked `Confirm` in
+[docs/TOOLS.md](docs/TOOLS.md) plus their 3 aliases, which are separate tool names on the wire):
 
 ```json
 "_meta": { "anthropic/requiresUserInteraction": true }
@@ -119,7 +120,7 @@ Optional:
 - `PROXMOX_PORT` default `8006`
 - `PROXMOX_SSH_PORT` default `22`
 - `PROXMOX_ALLOW_INSECURE_TLS` default `false`
-- `PVE_ACCESS_TIER=read-only|read-execute|full`
+- `PVE_ACCESS_TIER=read-only|read-execute|full` default `read-only` (was `full` before 1.1.0)
 - `PVE_MODULE_MODE=core|advanced`
 - `PVE_TOOL_MODE=code|classic|both` default `code` (see [Code Mode](#code-mode))
 - `PVE_CATEGORIES`
@@ -128,7 +129,7 @@ Optional:
 
 HTTP transport:
 - `MCP_TRANSPORT=stdio|http`
-- `MCP_HOST` default `0.0.0.0`
+- `MCP_HOST` default `127.0.0.1` (was `0.0.0.0` before 1.1.0; set `0.0.0.0` explicitly, behind an authenticating proxy, to accept remote clients)
 - `MCP_PORT` default `3000`
 - `MCP_ALLOWED_HOSTS`
 - `MCP_ALLOWED_ORIGINS`
@@ -159,7 +160,7 @@ The config loader now rejects:
 
 ## Code Mode
 
-Registering one MCP tool per operation means about 160 tool definitions (~105,000 characters) loaded into the
+Registering one MCP tool per operation means 161 tool definitions, aliases included (~105,000 characters) loaded into the
 model's context on every session, whether it touches Proxmox or not, and one model round trip per API call.
 Code Mode, the default since 1.0, replaces that with three tools: the model finds operations with a search
 tool and runs a short JavaScript snippet that calls them, so loops, filters and fan-out across nodes happen
@@ -235,10 +236,11 @@ npx nandi-proxmox-mcp setup --access-tier read-only
 npx nandi-proxmox-mcp doctor --check mcp-config,nodes,vms,cts,node-status,remote-op
 ```
 
-Start with `--access-tier read-only`. The server's built-in default is `full`,
-which exposes every destructive tool including arbitrary command execution;
-passing the flag writes the tier explicitly into the client config so the
-choice is visible rather than implicit. Raise it once you trust the setup.
+The server's built-in default is `read-only` (inspection only). Since 1.1.0 an install
+that never sets `PVE_ACCESS_TIER` no longer exposes destructive tools or command
+execution inside containers; raise it deliberately with `--access-tier read-execute`
+or `--access-tier full`. `setup` writes the tier explicitly into the client config so
+the choice is visible rather than implicit.
 
 Pick specific clients, or print a block for any other MCP client:
 
@@ -314,11 +316,12 @@ Users are responsible for:
 
 > **The HTTP transport performs no authentication.** There is no bearer token,
 > API key, or client-certificate check on `POST /mcp`; the controls below are
-> network-level only. `MCP_HOST` also defaults to `0.0.0.0`, and the host
-> allowlist includes your configured Proxmox and SSH hosts. Anyone who can
-> reach the port and send a matching `Host` header gets the full registered
-> tool surface — which, with the default `PVE_ACCESS_TIER=full`, includes
-> destructive tools and arbitrary command execution.
+> network-level only. `MCP_HOST` defaults to `127.0.0.1` (loopback); if you set it
+> to `0.0.0.0` the host allowlist includes your configured Proxmox and SSH hosts,
+> and anyone who can reach the port and send a matching `Host` header gets the full registered
+> tool surface — which, if `PVE_ACCESS_TIER=full` is set, includes
+> destructive tools and arbitrary command execution (the default tier is
+> `read-only`).
 >
 > Only enable `MCP_TRANSPORT=http` on a trusted network, behind an
 > authenticating reverse proxy, or bound to `127.0.0.1` via `MCP_HOST`. The
@@ -380,9 +383,9 @@ starts `release.yml` and the publish below.
 A push with nothing releasable finishes green and lists the commits it skipped. Run the workflow
 by hand with `dry_run: true` to see the version and the diff without publishing.
 
-The version lives in eight places — manifests, both registry descriptors, the marketplace plugin,
+The version lives in nine places — manifests, both registry descriptors, the marketplace plugin (including its `setup.md` pins),
 two docs examples and two TypeScript literals. `scripts/set-version.mjs` writes all of them and
-`scripts/validate-package-metadata.mjs` gates all of them. **Adding a ninth means editing both**:
+`scripts/validate-package-metadata.mjs` gates all of them. **Adding a tenth means editing both**:
 a writer that touches a file the validator ignores is how `0.3.1` shipped announcing itself as
 `0.2.4`.
 

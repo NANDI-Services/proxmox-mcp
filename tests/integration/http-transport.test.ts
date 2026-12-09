@@ -70,6 +70,16 @@ const sendRawHttpRequest = (args: {
 };
 
 describe("http transport", () => {
+  it("binds to loopback when MCP_HOST is unset", async () => {
+    process.env.MCP_TRANSPORT = "http";
+    delete process.env.MCP_HOST;
+    process.env.MCP_PORT = "0";
+
+    const running = await startMcpServer(fakeConfig);
+    expect(running.http?.host).toBe("127.0.0.1");
+    await running.close();
+  });
+
   it("exposes health and readiness endpoints", async () => {
     process.env.MCP_TRANSPORT = "http";
     process.env.MCP_HOST = "127.0.0.1";

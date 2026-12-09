@@ -36,7 +36,7 @@ de los conventional commits desde el último tag `v*`, escribe la versión con
   se dispare a sí mismo en loop. No reemplazarlo por `[skip ci]`: eso suprime eventos push, y el
   push del tag es uno — saltearía el release que acaba de preparar.
 
-**Una sola fuente de versión.** Hay ocho lugares que la llevan (manifiestos, descriptores,
+**Una sola fuente de versión.** Hay nueve lugares que la llevan (manifiestos, descriptores,
 espejo del marketplace, docs y dos literales de TypeScript). `scripts/set-version.mjs` los
 escribe todos y falla si alguna regla no matchea; `validate-package-metadata.mjs` los verifica
 todos contra `package.json`. Al agregar un lugar nuevo hay que tocar **los dos**: un escritor

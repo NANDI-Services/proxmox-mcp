@@ -105,12 +105,11 @@ for (const [key, value] of Object.entries(pluginEnv)) {
   );
 }
 
-// Shipping the permissive default to people who install by one click is the
-// wrong way round: the server defaults to `full`, so the plugin states the
-// restricted tier explicitly.
+// The server now defaults to `read-only`, but the plugin keeps stating the tier
+// explicitly so the choice stays visible in the file and survives a default change.
 expect(
   pluginEnv.PVE_ACCESS_TIER === "read-only",
-  "plugin .mcp.json must set PVE_ACCESS_TIER=read-only; the server default is full"
+  "plugin .mcp.json must set PVE_ACCESS_TIER=read-only explicitly"
 );
 
 expect(manifest.id === expectedPackageName, `manifest id must be ${expectedPackageName}`);
@@ -143,6 +142,17 @@ const goLiveDoc = await readFile(resolve(root, "docs/MARKETPLACE_GO_LIVE.md"), "
 const goLivePins = [...goLiveDoc.matchAll(/npx nandi-proxmox-mcp@([\d.]+)/g)].map((match) => match[1]);
 expect(goLivePins.length > 0, "MARKETPLACE_GO_LIVE must pin the published version in its examples");
 
+const setupGuide = await readFile(
+  resolve(root, "marketplace/agent-plugin-marketplace/plugins/nandi-proxmox-mcp/commands/setup.md"),
+  "utf8"
+);
+const setupGuidePins = [...setupGuide.matchAll(/npx nandi-proxmox-mcp@([\d.]+)/g)].map((match) => match[1]);
+const setupGuideCalls = [...setupGuide.matchAll(/npx nandi-proxmox-mcp\b/g)].length;
+expect(
+  setupGuidePins.length > 0 && setupGuidePins.length === setupGuideCalls,
+  "plugin commands/setup.md must pin every `npx nandi-proxmox-mcp` call to the published version"
+);
+
 const versionedArtifacts = [
   ["package.json", packageJson.version],
   [".mcp/server.json", descriptor.version],
@@ -153,7 +163,8 @@ const versionedArtifacts = [
   // The one clients display. A stale value here sends a bug report to the
   // wrong version and nothing else notices.
   ["src/server/mcpServer.ts serverInfo", serverInfoVersion],
-  ...goLivePins.map((pin, index) => [`docs/MARKETPLACE_GO_LIVE.md pin #${index + 1}`, pin])
+  ...goLivePins.map((pin, index) => [`docs/MARKETPLACE_GO_LIVE.md pin #${index + 1}`, pin]),
+  ...setupGuidePins.map((pin, index) => [`plugin commands/setup.md pin #${index + 1}`, pin])
 ];
 
 for (const [label, value] of versionedArtifacts) {

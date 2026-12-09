@@ -2,6 +2,10 @@
 
 This folder is a ready-to-copy scaffold for a custom plugin marketplace repository.
 
+**It uses the VS Code / Codex plugin format** (`plugin.json` with `id` and `publisher`). It is not a Claude Code
+plugin: there is no `.claude-plugin/` manifest here. In Claude Code, use `npx nandi-proxmox-mcp setup`, which writes
+the project `.mcp.json`.
+
 ## How to use
 1. Create repo: `NANDI-Services/nandi-plugins-marketplace`.
 2. Copy this folder contents to that repo root.

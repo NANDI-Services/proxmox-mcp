@@ -68,7 +68,7 @@ Mitigations:
 
 ## Access control model
 
-- `PVE_ACCESS_TIER`
+- `PVE_ACCESS_TIER` (default `read-only`)
   - `read-only`
   - `read-execute`
   - `full`

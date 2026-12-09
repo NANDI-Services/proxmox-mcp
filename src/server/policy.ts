@@ -20,7 +20,9 @@ const parseCsv = (value: string | undefined): string[] => {
     .filter(Boolean);
 };
 
-const accessTierSchema = z.enum(accessTierValues).default("full");
+// Least privilege by default: an install that never chose a tier gets inspect-only.
+// Raise it explicitly with PVE_ACCESS_TIER=read-execute|full (setup writes it for you).
+const accessTierSchema = z.enum(accessTierValues).default("read-only");
 const moduleSchema = z.enum(moduleScopeValues).default("core");
 
 /**
